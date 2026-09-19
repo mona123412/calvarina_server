@@ -19,18 +19,8 @@ public class AppDbContext : DbContext
 {
     public DbSet<GameResult> GameResults => Set<GameResult>();
 
-    private readonly string _dbPath;
-
-    public AppDbContext()
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
-        var dir = Path.Combine(AppContext.BaseDirectory, "data");
-        Directory.CreateDirectory(dir);
-        _dbPath = Path.Combine(dir, "calvarina.db");
-    }
-
-    protected override void OnConfiguring(DbContextOptionsBuilder options)
-    {
-        options.UseSqlite($"Data Source={_dbPath}");
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calvarina Server — Admin</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 {
+            font-size: 1.6rem;
+            margin: 0.5rem 0 1.5rem;
+            color: #fff;
+            background: linear-gradient(135deg, #fff 30%, #ffb08a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 16px;
+            padding: 1.25rem;
+        }
+        .card h2 { font-size: 1rem; color: #ffb08a; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+        .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+        .row label { font-size: 0.9rem; color: #cbd5e1; }
+        select, input[type=number], input[type=text] {
+            background: #1e293b;
+            border: 1px solid rgba(148,163,184,0.3);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 0.45rem 0.6rem;
+            font-size: 0.9rem;
+        }
+        button {
+            background: linear-gradient(135deg, #f26946, #d9530f);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.55rem 1rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        button:hover { transform: translateY(-1px); box-shadow: 0 6px 15px rgba(242,105,70,0.4); }
+        button.secondary { background: #1e293b; border: 1px solid rgba(148,163,184,0.3); }
+        button.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+        .status-indicator {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem; font-weight: 700;
+        }
+        .status-lobby { background: rgba(59,130,246,0.2); color: #93c5fd; }
+        .status-preparing { background: rgba(234,179,8,0.2); color: #fde047; }
+        .status-countdown { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+        .status-paused { background: rgba(234,179,8,0.2); color: #fde047; }
+        .status-break { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+        .status-in_game { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+        .status-results { background: rgba(168,85,247,0.2); color: #d8b4fe; }
+        .players { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+        .player {
+            display: flex; align-items: center; gap: 0.6rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(148,163,184,0.1);
+            border-radius: 10px; padding: 0.6rem 0.8rem;
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .dot.t1 { background: #ef4444; } .dot.t2 { background: #3b82f6; }
+        .dot.t3 { background: #eab308; } .dot.t4 { background: #a855f7; }
+        .dot.online { background: #10b981; }
+        .player .name { flex: 1; font-weight: 600; }
+        .badge { font-size: 0.65rem; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+        .badge.ready { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+        .player .kick {
+            margin-left: auto;
+            padding: 0.3rem 0.55rem;
+            font-size: 0.8rem;
+            line-height: 1;
+            border-radius: 6px;
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.35);
+            color: #fca5a5;
+        }
+        .player .kick:hover { background: rgba(239,68,68,0.3); }
+        .player .cards-btn {
+            padding: 0.3rem 0.55rem;
+            font-size: 0.8rem;
+            line-height: 1;
+            border-radius: 6px;
+            background: rgba(16,185,129,0.15);
+            border: 1px solid rgba(16,185,129,0.35);
+            color: #6ee7b7;
+        }
+        .player .cards-btn:hover { background: rgba(16,185,129,0.3); }
+        .table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .table th { text-align: left; color: #94a3b8; padding: 0.5rem; border-bottom: 1px solid rgba(148,163,184,0.2); }
+        .table td { padding: 0.5rem; border-bottom: 1px solid rgba(148,163,184,0.08); }
+        .bigtimer { font-size: 1.4rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+        .controls { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .empty { text-align: center; color: #64748b; font-size: 0.85rem; padding: 1rem; }
+        .team-chip {
+            display:inline-flex; align-items:center; gap:0.35rem;
+            padding:0.25rem 0.6rem; border-radius:20px; font-size:0.78rem; font-weight:700;
+        }
+        .pull-msg { font-size: 0.8rem; color: #6ee7b7; margin-top: 0.5rem; min-height: 1.2em; }
+        .auth-gate {
+            max-width: 360px; margin: 10vh auto 0;
+            text-align: center;
+        }
+        .auth-gate h2 { color: #ffb08a; margin-bottom: 1.2rem; }
+        .auth-gate input[type=password] {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid rgba(148,163,184,0.3);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 0.7rem 0.9rem;
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            box-sizing: border-box;
+        }
+        .auth-gate button { width: 100%; margin-bottom: 0.5rem; }
+        .auth-msg { font-size: 0.85rem; min-height: 1.2em; margin-top: 0.5rem; }
+        .auth-msg.ok { color: #6ee7b7; }
+        .auth-msg.err { color: #fca5a5; }
+        .back-link { display: block; margin-top: 1.2rem; color: #93c5fd; font-size: 0.85rem; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div id="auth-gate" class="auth-gate" style="display:none;">
+        <h2>Area Riservata</h2>
+        <div id="auth-set">
+            <input type="password" id="auth-set-new" placeholder="Nuova password (min 4)" />
+            <input type="password" id="auth-set-confirm" placeholder="Conferma password" />
+            <button onclick="doSetPassword()">Crea Password</button>
+        </div>
+        <div id="auth-login" style="display:none;">
+            <input type="password" id="auth-login-pw" placeholder="Password" />
+            <button onclick="doLogin()">Accedi</button>
+        </div>
+        <div id="auth-msg" class="auth-msg"></div>
+        <a href="/admin/" class="back-link">&larr; Torna alla lobby</a>
+    </div>
+
+    <div id="main-content" class="container" style="display:none;">
+        <h1>Calvarina — Pannello Server</h1>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Stato Partita</h2>
+                <div class="row">
+                    <span id="status-badge" class="status-indicator status-lobby">Caricamento...</span>
+                    <a href="/api/status" target="_blank" style="color:#93c5fd;font-size:0.8rem;">API Status</a>
+                </div>
+                <div class="row"><label>Giocatori</label><span id="player-count">0 / 16</span></div>
+                <div class="row"><label>Squadre</label><span id="team-count">0</span></div>
+                <div class="row"><label>Modalità</label><span id="mode">deathmatch</span></div>
+                <div class="row"><label>Tempo rimasto</label><span id="time-left">--:--</span></div>
+                <div class="row"><label>Countdown</label><span id="countdown">0</span></div>
+                <div class="row" id="dominio-row" style="display:none;"><label>Squadra in dominio</label><span id="dominio-team">—</span></div>
+                <div class="row" id="bomb-row" style="display:none;"><label>Codice defuse bomba</label><span id="bomb-code">—</span></div>
+                <div class="row" id="flags-row" style="display:none;"><label>Bandiere catturate</label><span id="flags-count">—</span></div>
+                <div class="row" id="flag-code-row" style="display:none;"><label>Codice bandiera</label><span id="flag-code">—</span></div>
+                <div class="row" id="assign-row" style="display:none;"><label>Assegnazione bandiere</label><span id="assign-progress">—</span></div>
+                <div id="team-flags-row" style="display:none; margin-bottom:0.5rem;">
+                    <label style="font-size:0.85rem; color:#cbd5e1;">Bandiere per squadra</label>
+                    <div id="team-flags" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.4rem;"></div>
+                </div>
+                <div class="controls">
+                    <button id="btn-start" onclick="startGame()">▶ Inizia Partita</button>
+                    <button id="btn-cancel" class="secondary" onclick="cancelWaiting()">✕ Annulla Attesa</button>
+                    <button id="btn-end" class="secondary" onclick="endGame()">⏹ Fine Partita</button>
+                    <button class="danger" onclick="emergencyStop()">⛔ Stop Emergenza</button>
+                </div>
+            </div>
+
+            <div class="card" style="text-align:center;">
+                <a href="/admin/settings.html" style="color:#ffb08a;font-size:1.1rem;font-weight:700;text-decoration:none;">
+                    ⚙️ Impostazioni / Carte NFC
+                </a>
+                <div style="font-size:0.8rem;color:#64748b;margin-top:0.5rem;">Gestione carte, modalità, password, reset DB</div>
+            </div>
+
+            <div class="card">
+                <h2>Giocatori</h2>
+                <div id="players-list"></div>
+                <div class="pull-msg" id="pull-msg"></div>
+            </div>
+
+            <div class="card">
+                <h2>Risultati</h2>
+                <div id="result-panel"><div class="empty">Nessuna partita terminata.</div></div>
+                <button id="btn-results-ok" class="secondary" style="width:100%; margin-top:0.6rem; display:none;" onclick="resultsOk()">✓ Conferma e torna alla Lobby</button>
+                <h2 style="margin-top:1.2rem;">Partite Registrate</h2>
+                <div id="games-list"><div class="empty">Nessuna partita registrata.</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        let statusData = null;
+        let prevStatus = null;
+        const TEAM_NAMES = {1:'Rossa',2:'Blu',3:'Gialla',4:'Viola'};
+        const TEAM_CLASS = {1:'t1',2:'t2',3:'t3',4:'t4'};
+
+        // ── Auth ──
+        function showMsg(el, msg, ok) {
+            $(el).textContent = msg;
+            $(el).className = 'auth-msg ' + (ok ? 'ok' : 'err');
+        }
+
+        let _refreshInterval = null;
+        function enterMain() {
+            $('auth-gate').style.display = 'none';
+            $('main-content').style.display = '';
+            if (_refreshInterval) clearInterval(_refreshInterval);
+            _refreshInterval = setInterval(refreshAll, 2000);
+            refreshAll();
+        }
+
+        function showAuthGate(forceLogin) {
+            if (_refreshInterval) { clearInterval(_refreshInterval); _refreshInterval = null; }
+            sessionStorage.removeItem('calvarina_admin_token');
+            $('auth-gate').style.display = '';
+            $('main-content').style.display = 'none';
+            $('auth-msg').textContent = '';
+            $('auth-msg').className = 'auth-msg';
+            fetch('/api/admin/auth/check', { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.has_password) {
+                        $('auth-set').style.display = 'none';
+                        $('auth-login').style.display = '';
+                        $('auth-login-pw').value = '';
+                        $('auth-login-pw').focus();
+                        if (forceLogin) showMsg('auth-msg', 'Sessione scaduta. Effettua nuovamente il login.', false);
+                    } else {
+                        $('auth-set').style.display = '';
+                        $('auth-login').style.display = 'none';
+                        $('auth-set-new').value = '';
+                        $('auth-set-confirm').value = '';
+                    }
+                })
+                .catch(() => showMsg('auth-msg', 'Impossibile contattare il server.', false));
+        }
+
+        async function doSetPassword() {
+            const pw = $('auth-set-new').value;
+            const pw2 = $('auth-set-confirm').value;
+            if (pw.length < 4) { showMsg('auth-msg', 'La password deve avere almeno 4 caratteri.', false); return; }
+            if (pw !== pw2) { showMsg('auth-msg', 'Le password non corrispondono.', false); return; }
+            try {
+                const r = await fetch('/api/admin/auth/set', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ current_password: '', new_password: pw })
+                });
+                const data = await r.json();
+                if (data.success && data.token) {
+                    sessionStorage.setItem('calvarina_admin_token', data.token);
+                    enterMain();
+                } else {
+                    showMsg('auth-msg', data.error || 'Errore nella creazione della password.', false);
+                }
+            } catch { showMsg('auth-msg', 'Errore di connessione.', false); }
+        }
+
+        async function doLogin() {
+            const pw = $('auth-login-pw').value;
+            if (!pw) { showMsg('auth-msg', 'Inserisci la password.', false); return; }
+            try {
+                const r = await fetch('/api/admin/auth/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pw })
+                });
+                const data = await r.json();
+                if (data.success && data.token) {
+                    sessionStorage.setItem('calvarina_admin_token', data.token);
+                    enterMain();
+                } else {
+                    showMsg('auth-msg', 'Password errata. Riprova.', false);
+                }
+            } catch { showMsg('auth-msg', 'Errore di connessione.', false); }
+        }
+
+        // Password sempre richiesta al rientro: si entra senza password solo
+        // se si arriva da dashboard/impostazioni nella stessa scheda del browser
+        // (la lobby pulisce il token quando si torna indietro).
+        if (sessionStorage.getItem('calvarina_admin_token')) {
+            enterMain();
+        } else {
+            showAuthGate(false);
+        }
+
+        async function api(url, method = 'GET', body = null) {
+            const token = sessionStorage.getItem('calvarina_admin_token');
+            const sep = url.includes('?') ? '&' : '?';
+            const fullUrl = url + sep + 'token=' + encodeURIComponent(token || '');
+            const opts = { method, headers: { 'Content-Type': 'application/json' } };
+            if (body) opts.body = JSON.stringify(body);
+            try {
+                const r = await fetch(fullUrl, opts);
+                if (r.status === 401 || r.status === 403) { showAuthGate(true); return null; }
+                return r.ok ? r.json() : null;
+            } catch { return null; }
+        }
+
+        async function refreshStatus() {
+            statusData = await api('/api/status');
+            if (!statusData) return;
+
+            // In modalità Dominio, appena la partita parte apriamo automaticamente
+            // la pagina di controllo ad hoc (timer + squadre + stop emergenza),
+            // se l'impostazione "Apri dal Pannello di Controllo" è attiva.
+            if (prevStatus !== 'in_game' && statusData.status === 'in_game' && statusData.mode === 'dominio' && statusData.open_pages_from_dashboard !== false) {
+                window.location.href = '/admin/dominio.html';
+                return;
+            }
+            // Cattura Bandiera: stessa dinamica, pagina dedicata con timer, bandiere e codice.
+            if (prevStatus !== 'in_game' && statusData.status === 'in_game' && statusData.mode === 'catturabandiera' && statusData.open_pages_from_dashboard !== false) {
+                window.location.href = '/admin/flag.html';
+                return;
+            }
+            prevStatus = statusData.status;
+
+            const badge = $('status-badge');
+            badge.className = 'status-indicator status-' + statusData.status;
+            const labels = { in_game:'IN GIOCO', paused:'IN PAUSA', break:'PAUSA BANDIERA', preparing:'IN ATTESA READY', assigning:'ASSEGNAZIONE BANDIERE', countdown:'COUNTDOWN', results:'RISULTATI', lobby:'LOBBY' };
+            badge.textContent = labels[statusData.status] || 'LOBBY';
+
+            $('player-count').textContent = statusData.player_count + ' / ' + statusData.max_players;
+            $('team-count').textContent = (await api('/api/players'))?.players ? new Set((await api('/api/players')).players.map(p=>p.team)).size : 0;
+            $('mode').textContent = statusData.mode;
+            $('time-left').textContent = formatTime(statusData.time_left_sec);
+            $('countdown').textContent = statusData.countdown;
+
+            // dominio / bomba / bandiera rows
+            $('dominio-row').style.display = statusData.mode === 'dominio' ? '' : 'none';
+            $('bomb-row').style.display = statusData.mode === 'bomb' ? '' : 'none';
+            $('dominio-team').textContent = statusData.dominio_team ? TEAM_NAMES[statusData.dominio_team] : '—';
+            $('bomb-code').textContent = statusData.mode === 'bomb' && statusData.status === 'in_game' ? statusData.bomb_defuse_code : '—';
+
+            const isCtf = statusData.mode === 'catturabandiera';
+            $('flags-row').style.display = isCtf && statusData.flag_type === 'sparsa' ? '' : 'none';
+            $('flags-count').textContent = isCtf ? (statusData.flags_captured ?? 0) + ' / ' + (statusData.flag_target ?? 1) : '—';
+            const showFlagCode = isCtf && statusData.flag_type === 'sparsa' && statusData.nfc_flags === false && (statusData.status === 'in_game' || statusData.status === 'break');
+            $('flag-code-row').style.display = showFlagCode ? '' : 'none';
+            $('flag-code').textContent = showFlagCode ? (await api('/api/admin/flagcode'))?.code || '—' : '—';
+
+            // Assegnazione bandiere (statica/dinamica NFC)
+            $('assign-row').style.display = isCtf && statusData.status === 'assigning' ? '' : 'none';
+            $('assign-progress').textContent = isCtf ? (statusData.assign_done || 0) + ' / ' + (statusData.assign_total || 0) + ' squadre' : '—';
+
+            // Bandiere possedute per squadra (statica/dinamica)
+            $('team-flags-row').style.display = isCtf && statusData.flag_type !== 'sparsa' ? '' : 'none';
+            if (isCtf && statusData.flag_type !== 'sparsa') {
+                const tf = statusData.team_flags || {};
+                const box = $('team-flags');
+                box.innerHTML = '';
+                Object.keys(tf).forEach(t => {
+                    const chip = document.createElement('span');
+                    chip.className = 'team-chip';
+                    chip.style.cssText = 'border:1px solid rgba(148,163,184,0.3);';
+                    chip.textContent = TEAM_NAMES[t] + ': ' + tf[t];
+                    box.appendChild(chip);
+                });
+            }
+
+            // buttons visibility
+            $('btn-start').style.display = statusData.status === 'lobby' ? '' : 'none';
+            $('btn-cancel').style.display = (statusData.status === 'preparing' || statusData.status === 'assigning') ? '' : 'none';
+            $('btn-end').style.display = (statusData.status === 'in_game' || statusData.status === 'break') ? '' : 'none';
+        }
+
+        async function refreshPlayers() {
+            const data = await api('/api/players');
+            $('players-list').innerHTML = '';
+            if (!data || data.players.length === 0) {
+                $('players-list').innerHTML = '<div class="empty">Nessun giocatore.</div>';
+                return;
+            }
+            data.players.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'player';
+                const dotClass = TEAM_CLASS[p.team] || '';
+                div.innerHTML = `
+                    <span class="dot ${dotClass}"></span>
+                    <span class="name">${p.name}</span>
+                    <span class="team-chip" style="color:#cbd5e1;background:rgba(255,255,255,0.05)">${TEAM_NAMES[p.team]||'—'}</span>
+                    ${p.connected ? '<span class="dot online" title="Connesso"></span>'
+                                  : '<span class="dot" style="background:#ef4444;opacity:.5" title="Disconnesso"></span>'}
+                    ${p.ready ? '<span class="badge ready">PRONTO</span>' : ''}
+                    <button class="cards-btn" onclick="pullCards(${p.id}, '${p.name.replace(/'/g, '')}')" title="Prendi le carte da questo telefono">Carte</button>
+                    <button class="kick" onclick="kickPlayer(${p.id}, '${p.name.replace(/'/g, '')}')">✕</button>
+                `;
+                $('players-list').appendChild(div);
+            });
+        }
+
+        async function kickPlayer(id, name) {
+            if (!confirm('Buttare fuori ' + name + ' dal gioco?')) return;
+            await api('/api/admin/kick', 'POST', { player_id: id });
+            refreshAll();
+        }
+
+        async function pullCards(id, name) {
+            if (!confirm('Prendere le carte inviate dal telefono di "' + name + '" come baseline per tutti?')) return;
+            // 1. Chiedi al telefono di inviare le sue carte
+            $('pull-msg').textContent = 'Richiesta carte al telefono...';
+            await api('/api/admin/cards/fetch/' + id, 'POST');
+            // 2. Attendi che il telefono risponda (polling ~2s, diamo 3s)
+            await new Promise(r => setTimeout(r, 3000));
+            // 3. Ora leggi le carte (merge server + telefono)
+            const mine = await api('/api/cards?player_id=' + id);
+            if (!mine || !mine.cards || mine.cards.length === 0) {
+                $('pull-msg').textContent = 'Nessuna carta da questo telefono (forse offline).';
+                setTimeout(() => { $('pull-msg').textContent = ''; }, 3000);
+                return;
+            }
+            const cardsToSet = mine.cards.map(c => ({ name: c.name || 'Carta', id: c.id, team: c.team || 0 }));
+            const r = await api('/api/admin/cards/from_player', 'POST', { player_id: id, cards: cardsToSet });
+            if (r) {
+                $('pull-msg').textContent = 'Carte prese da ' + name + ': ' + r.count + ' carte caricate.';
+                setTimeout(() => { $('pull-msg').textContent = ''; }, 5000);
+            }
+        }
+
+        async function refreshResults() {
+            const data = await api('/api/results');
+            const panel = $('result-panel');
+            if (!data || !data.valid) {
+                panel.innerHTML = '<div class="empty">Nessuna partita terminata.</div>';
+                $('btn-results-ok').style.display = 'none';
+                return;
+            }
+            $('btn-results-ok').style.display = '';
+            if (data.end_reason === 'emergency_stop') {
+                panel.innerHTML = '<div class="empty" style="color:#fca5a5">Partita interrotta per emergenza. Nessun risultato valido.</div>';
+                return;
+            }
+            let html = '<table class="table"><tr><th>Squadra</th><th>Esito</th><th>Dettagli</th></tr>';
+            (data.teams||[]).forEach(t => {
+                const detail = data.mode === 'deathmatch' ? t.deaths+' morti'
+                             : data.mode === 'catturabandiera' ? t.flags+' bandiere'
+                             : data.mode === 'dominio' ? formatTime(t.held_seconds)
+                             : '—';
+                html += `<tr><td><span class="dot ${TEAM_CLASS[t.team]}" style="display:inline-block;vertical-align:middle"></span> ${t.team_name||''}</td>
+                         <td style="color:${t.result==='vittoria'?'#6ee7b7':t.result==='sconfitta'?'#fca5a5':'#fde047'}"><b>${(t.result||'—').toUpperCase()}</b></td>
+                         <td>${detail}</td></tr>`;
+            });
+            if (data.mode === 'bomb') {
+                html += `<tr><td colspan="3">${data.end_reason==='defused' ? 'BOMBA DISINNESDATA dopo '+data.defuse_time_sec+'s' : 'BOMBA ESPLOSA (tempo scaduto)'}</td></tr>`;
+            }
+            if (data.mode === 'catturabandiera' && data.end_reason === 'all_flags') {
+                html += `<tr><td colspan="3">TUTTE LE BANDIERE CATTURATE</td></tr>`;
+            }
+            html += '</table>';
+            panel.innerHTML = html;
+        }
+
+        async function refreshGames() {
+            const games = await api('/api/admin/games');
+            const list = $('games-list');
+            if (!games || games.length === 0) {
+                list.innerHTML = '<div class="empty">Nessuna partita registrata.</div>';
+                return;
+            }
+            list.innerHTML = '';
+            games.forEach(g => {
+                const row = document.createElement('div');
+                row.className = 'player';
+                const players = (() => { try { return JSON.parse(g.playerData || '[]'); } catch { return []; } })();
+                row.innerHTML = `
+                    <span class="dot ${g.valid ? 't2' : ''}" style="${!g.valid?'background:#ef4444;opacity:.5':''}"></span>
+                    <span class="name" style="font-weight:400">
+                        ${g.mode} — ${g.durationMinutes}min — ${g.playerCount} giocatori ${g.valid?'':' (STOP EMERGENZA)'}
+                        <div style="font-size:0.7rem;color:#64748b">
+                            ${new Date(g.endedAt).toLocaleString()} · ${players.map(p => p.name).join(', ')}
+                        </div>
+                    </span>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function formatTime(sec) {
+            if (sec <= 0) return '0:00';
+            const m = Math.floor(sec / 60), s = Math.round(sec % 60);
+            return m + ':' + String(s).padStart(2, '0');
+        }
+
+        async function startGame() {
+            const res = await api('/api/admin/start', 'POST', { mode: statusData?.mode, time_minutes: 10 });
+            if (!res) alert('Servono almeno 2 squadre per iniziare.');
+            refreshAll();
+        }
+        async function cancelWaiting() { await api('/api/admin/cancel', 'POST'); refreshAll(); }
+        async function endGame() { await api('/api/admin/end', 'POST'); refreshAll(); }
+        async function emergencyStop() { await api('/api/admin/stop', 'POST'); refreshAll(); }
+        async function resultsOk() { await api('/api/admin/results_ok', 'POST'); refreshAll(); }
+
+        function refreshAll() { refreshStatus(); refreshPlayers(); refreshResults(); refreshGames(); }
+    </script>
+</body>
+</html>

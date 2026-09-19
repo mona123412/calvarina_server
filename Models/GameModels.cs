@@ -75,6 +75,9 @@ public class GameStatusResponse
     [JsonPropertyName("countdown_start_ms")]
     public long CountdownStartMs { get; set; }
 
+    [JsonPropertyName("countdown_resume")]
+    public bool CountdownResume { get; set; }
+
     [JsonPropertyName("game_start_ms")]
     public long GameStartMs { get; set; }
 
@@ -87,8 +90,59 @@ public class GameStatusResponse
     [JsonPropertyName("bomb_defuse_code")]
     public string BombDefuseCode { get; set; } = "";
 
+    [JsonPropertyName("nfc_flags")]
+    public bool NfcFlags { get; set; } = true;
+
+    [JsonPropertyName("flag_target")]
+    public int FlagTarget { get; set; } = 1;
+
+    [JsonPropertyName("flags_captured")]
+    public int FlagsCaptured { get; set; }
+
+    [JsonPropertyName("flag_stop_on_capture")]
+    public bool FlagStopOnCapture { get; set; }
+
+    [JsonPropertyName("flag_end_on_all")]
+    public bool FlagEndOnAll { get; set; } = true;
+
+    [JsonPropertyName("flag_type")]
+    public string FlagType { get; set; } = "sparsa";
+
+    [JsonPropertyName("flag_end_on_capture")]
+    public bool FlagEndOnCapture { get; set; }
+
+    [JsonPropertyName("assign_total")]
+    public int AssignTotal { get; set; }
+
+    [JsonPropertyName("assign_done")]
+    public int AssignDone { get; set; }
+
+    [JsonPropertyName("team_flags")]
+    public Dictionary<int, int> TeamFlags { get; set; } = new();
+
+    [JsonPropertyName("flag_codes")]
+    public Dictionary<int, string> FlagCodes { get; set; } = new();
+
+    [JsonPropertyName("cards_version")]
+    public int CardsVersion { get; set; }
+
     [JsonPropertyName("end_reason")]
     public string EndReason { get; set; } = "";
+
+    [JsonPropertyName("push_cards")]
+    public List<NfcCardDto>? PushCards { get; set; }
+
+    [JsonPropertyName("fetch_cards")]
+    public bool FetchCards { get; set; }
+
+    [JsonPropertyName("push_version")]
+    public int PushVersion { get; set; }
+
+    [JsonPropertyName("open_pages_from_lobby")]
+    public bool OpenPagesFromLobby { get; set; } = true;
+
+    [JsonPropertyName("open_pages_from_dashboard")]
+    public bool OpenPagesFromDashboard { get; set; } = true;
 }
 
 public class PlayerResponse
@@ -119,6 +173,9 @@ public class ScoreRequest
 
     [JsonPropertyName("amount")]
     public int Amount { get; set; }
+
+    [JsonPropertyName("flag_uid")]
+    public string FlagUid { get; set; } = "";
 }
 
 public class ClaimDominioRequest
@@ -137,6 +194,67 @@ public class DefuseRequest
 
     [JsonPropertyName("code")]
     public string Code { get; set; } = "";
+}
+
+public class FlagCodeRequest
+{
+    [JsonPropertyName("player_id")]
+    public int PlayerId { get; set; }
+
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = "";
+}
+
+public class FlagCodeSubmitResult
+{
+    [JsonPropertyName("success")]
+    public bool Success { get; set; }
+
+    [JsonPropertyName("reason")]
+    public string Reason { get; set; } = "";
+}
+
+// ── Assegnazione bandiere (statica/dinamica) ──
+
+public class FlagAssignRequest
+{
+    [JsonPropertyName("player_id")]
+    public int PlayerId { get; set; }
+
+    [JsonPropertyName("uid")]
+    public string Uid { get; set; } = "";
+}
+
+// ── Carte NFC autorizzate (sync server ↔ telefoni) ──
+
+public class NfcCardDto
+{
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "";
+
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    [JsonPropertyName("team")]
+    public int Team { get; set; }
+}
+
+public class CardsSyncRequest
+{
+    [JsonPropertyName("player_id")]
+    public int PlayerId { get; set; }
+
+    [JsonPropertyName("cards")]
+    public List<NfcCardDto> Cards { get; set; } = new();
+}
+
+public class CardsResponse
+{
+    [JsonPropertyName("version")]
+    public int Version { get; set; }
+
+    [JsonPropertyName("cards")]
+    public List<NfcCardDto> Cards { get; set; } = new();
 }
 
 // ── End-of-game results ──
@@ -240,6 +358,30 @@ public class AdminSettingsRequest
 
     [JsonPropertyName("remote_pause")]
     public bool? RemotePause { get; set; }
+
+    [JsonPropertyName("flag_use_nfc")]
+    public bool? FlagUseNfc { get; set; }
+
+    [JsonPropertyName("flag_target")]
+    public int? FlagTarget { get; set; }
+
+    [JsonPropertyName("flag_stop_on_capture")]
+    public bool? FlagStopOnCapture { get; set; }
+
+    [JsonPropertyName("flag_end_on_all")]
+    public bool? FlagEndOnAll { get; set; }
+
+    [JsonPropertyName("flag_type")]
+    public string? FlagType { get; set; }
+
+    [JsonPropertyName("flag_end_on_capture")]
+    public bool? FlagEndOnCapture { get; set; }
+
+    [JsonPropertyName("open_pages_from_lobby")]
+    public bool? OpenPagesFromLobby { get; set; }
+
+    [JsonPropertyName("open_pages_from_dashboard")]
+    public bool? OpenPagesFromDashboard { get; set; }
 }
 
 public class StartGameRequest
@@ -249,4 +391,58 @@ public class StartGameRequest
 
     [JsonPropertyName("time_minutes")]
     public int TimeMinutes { get; set; } = 10;
+}
+
+// ── Password ──
+public class PasswordRequest
+{
+    [JsonPropertyName("password")]
+    public string Password { get; set; } = "";
+}
+
+public class PasswordSetRequest
+{
+    [JsonPropertyName("current_password")]
+    public string CurrentPassword { get; set; } = "";
+
+    [JsonPropertyName("new_password")]
+    public string NewPassword { get; set; } = "";
+}
+
+// ── Card Management ──
+public class CardAddRequest
+{
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "";
+
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    [JsonPropertyName("team")]
+    public int Team { get; set; }
+}
+
+public class CardUpdateTeamRequest
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    [JsonPropertyName("team")]
+    public int Team { get; set; }
+}
+
+// ── Clear DB ──
+public class ClearRequest
+{
+    [JsonPropertyName("what")]
+    public string What { get; set; } = ""; // "games" | "cards" | "players" | "all"
+}
+
+public class CardAckRequest
+{
+    [JsonPropertyName("player_id")]
+    public int PlayerId { get; set; }
+
+    [JsonPropertyName("version")]
+    public int Version { get; set; }
 }

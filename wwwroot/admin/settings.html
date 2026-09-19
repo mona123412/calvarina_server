@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calvarina — Impostazioni</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 {
+            font-size: 1.6rem;
+            margin: 0.5rem 0 1.5rem;
+            color: #fff;
+            background: linear-gradient(135deg, #fff 30%, #ffb08a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .card h2 { font-size: 1rem; color: #ffb08a; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+        .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+        .row label { font-size: 0.9rem; color: #cbd5e1; }
+        select, input[type=number], input[type=text], input[type=password] {
+            background: #1e293b;
+            border: 1px solid rgba(148,163,184,0.3);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 0.45rem 0.6rem;
+            font-size: 0.9rem;
+        }
+        select { min-width: 120px; }
+        button {
+            background: linear-gradient(135deg, #f26946, #d9530f);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.55rem 1rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        button:hover { transform: translateY(-1px); box-shadow: 0 6px 15px rgba(242,105,70,0.4); }
+        button.secondary { background: #1e293b; border: 1px solid rgba(148,163,184,0.3); }
+        button.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+        .controls { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .table th { text-align: left; color: #94a3b8; padding: 0.5rem; border-bottom: 1px solid rgba(148,163,184,0.2); }
+        .table td { padding: 0.5rem; border-bottom: 1px solid rgba(148,163,184,0.08); }
+        .empty { text-align: center; color: #64748b; font-size: 0.85rem; padding: 1rem; }
+        .msg { text-align: center; font-size: 0.85rem; padding: 0.5rem; border-radius: 8px; margin-bottom: 0.75rem; }
+        .msg.ok { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+        .msg.err { background: rgba(239,68,68,0.15); color: #fca5a5; }
+        .auth-gate {
+            max-width: 360px; margin: 10vh auto 0;
+            text-align: center;
+        }
+        .auth-gate h2 { color: #ffb08a; margin-bottom: 1.2rem; }
+        .auth-gate input[type=password] {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid rgba(148,163,184,0.3);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 0.7rem 0.9rem;
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            box-sizing: border-box;
+        }
+        .auth-gate button { width: 100%; margin-bottom: 0.5rem; }
+        .auth-msg { font-size: 0.85rem; min-height: 1.2em; margin-top: 0.5rem; }
+        .auth-msg.ok { color: #6ee7b7; }
+        .auth-msg.err { color: #fca5a5; }
+        .back-link { display: block; margin-top: 1.2rem; color: #93c5fd; font-size: 0.85rem; text-decoration: none; }
+        .add-form { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 1rem; }
+        .add-form > div { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 120px; }
+        .add-form > div label { font-size: 0.8rem; color: #94a3b8; }
+        .team-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+        .td-team select { min-width: 100px; font-size: 0.8rem; padding: 0.3rem 0.4rem; }
+        .td-actions button { font-size: 0.75rem; padding: 0.3rem 0.5rem; }
+    </style>
+</head>
+<body>
+    <!-- AUTH GATE -->
+    <div id="auth-gate" class="auth-gate" style="display:none;">
+        <h2 id="auth-title">Area Riservata</h2>
+        <div id="auth-set">
+            <input type="password" id="auth-set-new" placeholder="Nuova password (min 4)" />
+            <input type="password" id="auth-set-confirm" placeholder="Conferma password" />
+            <button onclick="doSetPassword()">Crea Password</button>
+        </div>
+        <div id="auth-login" style="display:none;">
+            <input type="password" id="auth-login-pw" placeholder="Password" />
+            <button onclick="doLogin()">Accedi</button>
+        </div>
+        <div id="auth-msg" class="auth-msg"></div>
+        <a href="/admin/dashboard.html" class="back-link">&larr; Torna al pannello principale</a>
+    </div>
+
+    <!-- MAIN CONTENT (hidden until auth) -->
+    <div id="main-content" style="display:none;">
+        <div class="container">
+            <h1>Calvarina — Impostazioni</h1>
+
+            <!-- 1. Game Settings -->
+            <div class="card">
+                <h2>Impostazioni Partita</h2>
+                <div id="settings-msg"></div>
+                <div class="row">
+                    <label>Modalita</label>
+                    <select id="set-mode">
+                        <option>deathmatch</option>
+                        <option>catturabandiera</option>
+                        <option>bomb</option>
+                        <option>dominio</option>
+                    </select>
+                </div>
+                <div class="row" id="set-flag-nfc-row" style="display:none;">
+                    <label>Bandiere via NFC</label>
+                    <select id="set-flag-nfc">
+                        <option value="true">Si</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+                <div class="row" id="set-flag-type-row" style="display:none;">
+                    <label>Tipo bandiere</label>
+                    <select id="set-flag-type">
+                        <option value="sparsa">Sparsa</option>
+                        <option value="statica">Statica</option>
+                        <option value="dinamica">Dinamica</option>
+                    </select>
+                </div>
+                <div class="row" id="set-flag-target-row" style="display:none;">
+                    <label>Numero bandiere</label>
+                    <input type="number" id="set-flag-target" min="1" max="16" value="1" />
+                </div>
+                <div class="row" id="set-flag-stop-row" style="display:none;">
+                    <label>Stop partita alla cattura</label>
+                    <select id="set-flag-stop">
+                        <option value="false">No</option>
+                        <option value="true">Si</option>
+                    </select>
+                </div>
+                <div class="row" id="set-flag-end-row" style="display:none;">
+                    <label>Fine quando una squadra ha tutte le bandiere</label>
+                    <select id="set-flag-end">
+                        <option value="true">Si</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+                <div class="row" id="set-flag-capture-row" style="display:none;">
+                    <label>Fine alla prima consegna</label>
+                    <select id="set-flag-capture">
+                        <option value="true">Si</option>
+                        <option value="false">No (al tempo o tutte le bandiere)</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <label>Max giocatori</label>
+                    <input type="number" id="set-max" min="1" max="16" value="16" />
+                </div>
+                <div class="row">
+            <label>Tempo (minuti)</label>
+            <input type="number" id="set-time" min="1" max="60" value="10" />
+        </div>
+                <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(148,163,184,0.15);">
+                    <div style="font-size:0.8rem;color:#ffb08a;margin-bottom:0.6rem;font-weight:700;letter-spacing:1px;">APERTURA PAGINA DI GIOCO</div>
+                    <div class="row">
+                        <label>Apri dalla Lobby (per i giocatori)</label>
+                        <input type="checkbox" id="set-pages-lobby" style="width:18px;height:18px;" />
+                    </div>
+                    <div class="row">
+                        <label>Apri dal Pannello di Controllo</label>
+                        <input type="checkbox" id="set-pages-dashboard" style="width:18px;height:18px;" />
+                    </div>
+                    <div style="font-size:0.78rem;color:#64748b;">Seleziona almeno una pagina. Le schede partita (Dominio / Cattura Bandiera) si apriranno automaticamente alle pagine scelte.</div>
+                </div>
+                <div class="controls">
+                    <button onclick="saveSettings()">Salva Impostazioni</button>
+                </div>
+            </div>
+
+            <!-- 2. NFC Cards -->
+            <div class="card">
+                <h2>Carte NFC</h2>
+                <div id="cards-msg"></div>
+                <div class="add-form">
+                    <div>
+                        <label>Nome</label>
+                        <input type="text" id="card-name" placeholder="Es: Bandiera Rossa" />
+                    </div>
+                    <div>
+                        <label>ID NFC</label>
+                        <input type="text" id="card-id" placeholder="ID univoco" />
+                    </div>
+                    <div>
+                        <label>Squadra</label>
+                        <select id="card-team">
+                            <option value="0">Nessuna</option>
+                            <option value="1">Rossa</option>
+                            <option value="2">Blu</option>
+                            <option value="3">Gialla</option>
+                            <option value="4">Viola</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>&nbsp;</label>
+                        <button onclick="addCard()">Aggiungi Carta</button>
+                    </div>
+                </div>
+                <div id="cards-list"><div class="empty">Caricamento carte...</div></div>
+                <div class="controls">
+                    <button class="secondary" onclick="pushCards()">Push carte ai telefoni</button>
+                </div>
+            </div>
+
+            <!-- 3. Database Management -->
+            <div class="card">
+                <h2>Gestione Database</h2>
+                <div id="db-msg"></div>
+                <div class="controls">
+                    <button class="danger" onclick="clearDB('games')">Cancella partite vecchie</button>
+                    <button class="danger" onclick="clearDB('cards')">Cancella carte</button>
+                    <button class="danger" onclick="clearDB('players')">Cancella giocatori</button>
+                </div>
+                <div class="controls" style="margin-top:0.5rem;">
+                    <button class="danger" onclick="clearDB('all')" style="background:linear-gradient(135deg,#991b1b,#7f1d1d);">Cancella TUTTO</button>
+                </div>
+            </div>
+
+            <!-- 4. Password Management -->
+            <div class="card">
+                <h2>Gestione Password</h2>
+                <div id="pw-msg"></div>
+                <div class="row">
+                    <label for="pw-current">Password attuale</label>
+                    <input type="password" id="pw-current" />
+                </div>
+                <div class="row">
+                    <label for="pw-new">Nuova password</label>
+                    <input type="password" id="pw-new" />
+                </div>
+                <div class="row">
+                    <label for="pw-confirm">Conferma nuova password</label>
+                    <input type="password" id="pw-confirm" />
+                </div>
+                <div class="controls">
+                    <button onclick="changePassword()">Cambia Password</button>
+                </div>
+            </div>
+
+            <div style="text-align:center; margin-top:1rem;">
+                <a href="/admin/dashboard.html" style="color:#93c5fd; font-size:0.85rem;">&larr; Torna al pannello principale</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const TEAM_COLORS = { 1: '#ef4444', 2: '#3b82f6', 3: '#eab308', 4: '#a855f7' };
+        const TEAM_NAMES  = { 0: 'Nessuna', 1: 'Rossa', 2: 'Blu', 3: 'Gialla', 4: 'Viola' };
+        const TOKEN_KEY = 'calvarina_admin_token';
+        let token = sessionStorage.getItem(TOKEN_KEY) || '';
+        let cardsInterval = null;
+
+        function getToken() { return token; }
+        function setToken(t) { token = t; sessionStorage.setItem(TOKEN_KEY, t); }
+
+        async function api(url, method = 'GET', body = null) {
+            const sep = url.includes('?') ? '&' : '?';
+            const fullUrl = url + sep + 'token=' + encodeURIComponent(getToken());
+            const opts = { method, headers: { 'Content-Type': 'application/json' } };
+            if (body) opts.body = JSON.stringify(body);
+            try {
+                const r = await fetch(fullUrl, opts);
+                if (r.status === 401 || r.status === 403) { showAuthGate(true); return null; }
+                return r.ok ? r.json() : null;
+            } catch { return null; }
+        }
+
+        function showMsg(id, text, ok) {
+            const el = $(id);
+            if (!el) return;
+            el.className = 'msg ' + (ok ? 'ok' : 'err');
+            el.textContent = text;
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => { el.textContent = ''; el.className = ''; }, 4000);
+        }
+
+        // ===== AUTH GATE =====
+        async function showAuthGate(forceLogin) {
+            if (cardsInterval) { clearInterval(cardsInterval); cardsInterval = null; }
+            sessionStorage.removeItem(TOKEN_KEY);
+            token = '';
+            $('auth-gate').style.display = '';
+            $('main-content').style.display = 'none';
+            $('auth-msg').textContent = '';
+            $('auth-msg').className = '';
+            try {
+                const r = await fetch('/api/admin/auth/check', { method: 'POST' });
+                const data = await r.json();
+                if (data.has_password) {
+                    $('auth-set').style.display = 'none';
+                    $('auth-login').style.display = '';
+                    $('auth-login-pw').value = '';
+                    $('auth-login-pw').focus();
+                    if (forceLogin) showMsg('auth-msg', 'Sessione scaduta. Effettua nuovamente il login.', false);
+                } else {
+                    $('auth-set').style.display = '';
+                    $('auth-login').style.display = 'none';
+                    $('auth-set-new').value = '';
+                    $('auth-set-confirm').value = '';
+                    $('auth-set-new').focus();
+                }
+            } catch {
+                $('auth-msg').className = 'auth-msg err';
+                $('auth-msg').textContent = 'Impossibile contattare il server.';
+            }
+        }
+
+        async function doSetPassword() {
+            const pw = $('auth-set-new').value;
+            const pw2 = $('auth-set-confirm').value;
+            if (pw.length < 4) { showMsg('auth-msg', 'La password deve avere almeno 4 caratteri.', false); return; }
+            if (pw !== pw2) { showMsg('auth-msg', 'Le password non corrispondono.', false); return; }
+            try {
+                const r = await fetch('/api/admin/auth/set', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ current_password: '', new_password: pw })
+                });
+                const data = await r.json();
+                if (data.success && data.token) {
+                    setToken(data.token);
+                    enterMain();
+                } else {
+                    showMsg('auth-msg', data.error || 'Errore nella creazione della password.', false);
+                }
+            } catch {
+                showMsg('auth-msg', 'Errore di connessione.', false);
+            }
+        }
+
+        async function doLogin() {
+            const pw = $('auth-login-pw').value;
+            if (!pw) { showMsg('auth-msg', 'Inserisci la password.', false); return; }
+            try {
+                const r = await fetch('/api/admin/auth/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pw })
+                });
+                const data = await r.json();
+                if (data.success && data.token) {
+                    setToken(data.token);
+                    enterMain();
+                } else {
+                    showMsg('auth-msg', 'Password errata. Riprova.', false);
+                }
+            } catch {
+                showMsg('auth-msg', 'Errore di connessione.', false);
+            }
+        }
+
+        async function enterMain() {
+            $('auth-gate').style.display = 'none';
+            $('main-content').style.display = '';
+            if (cardsInterval) clearInterval(cardsInterval);
+            await loadCurrentSettings();
+            refreshCardsList();
+            cardsInterval = setInterval(refreshCardsList, 3000);
+        }
+
+        // ===== 1. GAME SETTINGS =====
+        async function loadCurrentSettings() {
+            const data = await api('/api/admin/settings');
+            if (!data) return;
+            $('set-mode').value = data.mode || 'deathmatch';
+            $('set-max').value = data.max_players || 16;
+            $('set-time').value = data.time_minutes || 10;
+            if (data.flag_use_nfc !== undefined) $('set-flag-nfc').value = String(data.flag_use_nfc);
+            if (data.flag_type) $('set-flag-type').value = data.flag_type;
+            if (data.flag_target) $('set-flag-target').value = data.flag_target;
+            if (data.flag_stop_on_capture !== undefined) $('set-flag-stop').value = String(data.flag_stop_on_capture);
+            if (data.flag_end_on_all !== undefined) $('set-flag-end').value = String(data.flag_end_on_all);
+            if (data.flag_end_on_capture !== undefined) $('set-flag-capture').value = String(data.flag_end_on_capture);
+            if (data.open_pages_from_lobby !== undefined) $('set-pages-lobby').checked = data.open_pages_from_lobby;
+            if (data.open_pages_from_dashboard !== undefined) $('set-pages-dashboard').checked = data.open_pages_from_dashboard;
+            updateFlagSettingsUI();
+        }
+
+        async function saveSettings() {
+            if (!$('set-pages-lobby').checked && !$('set-pages-dashboard').checked) {
+                showMsg('settings-msg', 'Seleziona almeno una pagina da cui aprire la schermata di gioco.', false);
+                return;
+            }
+            const nfc = $('set-flag-nfc').value === 'true';
+            const type = $('set-flag-type').value;
+            const res = await api('/api/admin/settings', 'POST', {
+                mode: $('set-mode').value,
+                max_players: parseInt($('set-max').value),
+                time_minutes: parseInt($('set-time').value),
+                flag_use_nfc: nfc,
+                flag_target: nfc && type === 'sparsa' ? parseInt($('set-flag-target').value || '1') : 1,
+                flag_stop_on_capture: type === 'sparsa' ? $('set-flag-stop').value === 'true' : false,
+                flag_end_on_all: type !== 'statica' ? $('set-flag-end').value === 'true' : true,
+                flag_end_on_capture: type === 'statica' ? $('set-flag-capture').value === 'true' : false,
+                flag_type: type,
+                open_pages_from_lobby: $('set-pages-lobby').checked,
+                open_pages_from_dashboard: $('set-pages-dashboard').checked
+            });
+            showMsg('settings-msg', res ? 'Impostazioni salvate.' : 'Errore nel salvataggio.', !!res);
+        }
+
+        function updateFlagSettingsUI() {
+            const show = $('set-mode').value === 'catturabandiera';
+            const rows = ['set-flag-nfc-row', 'set-flag-type-row', 'set-flag-target-row', 'set-flag-stop-row', 'set-flag-end-row', 'set-flag-capture-row'];
+            rows.forEach(r => { $(r).style.display = 'none'; });
+            if (!show) return;
+            $('set-flag-nfc-row').style.display = '';
+            $('set-flag-type-row').style.display = '';
+            const nfc = $('set-flag-nfc').value === 'true';
+            const type = $('set-flag-type').value;
+            if (!nfc && type === 'dinamica') {
+                $('set-flag-type').value = 'sparsa';
+                updateFlagSettingsUI();
+                return;
+            }
+            $('set-flag-type').disabled = !nfc;
+            $('set-flag-target-row').style.display = (type === 'sparsa' && nfc) ? '' : 'none';
+            $('set-flag-stop-row').style.display = type === 'sparsa' ? '' : 'none';
+            $('set-flag-end-row').style.display = (type === 'sparsa' || type === 'dinamica') ? '' : 'none';
+            $('set-flag-capture-row').style.display = type === 'statica' ? '' : 'none';
+        }
+        $('set-mode').addEventListener('change', () => {
+            if ($('set-mode').value === 'catturabandiera') { $('set-flag-nfc').value = 'true'; $('set-flag-type').value = 'sparsa'; }
+            $('set-flag-nfc').disabled = $('set-mode').value !== 'catturabandiera';
+            updateFlagSettingsUI();
+        });
+        $('set-flag-nfc').addEventListener('change', updateFlagSettingsUI);
+        $('set-flag-type').addEventListener('change', updateFlagSettingsUI);
+        updateFlagSettingsUI();
+
+        // ===== 2. NFC CARDS =====
+        async function refreshCardsList() {
+            const data = await api('/api/admin/cards');
+            const list = $('cards-list');
+            if (!data || !data.cards || data.cards.length === 0) {
+                list.innerHTML = '<div class="empty">Nessuna carta NFC registrata.</div>';
+                return;
+            }
+            let html = '<table class="table"><tr><th>Nome</th><th>ID</th><th>Squadra</th><th></th></tr>';
+            data.cards.forEach(c => {
+                const color = TEAM_COLORS[c.team] || '#64748b';
+                const teamName = TEAM_NAMES[c.team] || 'Nessuna';
+                const shortId = c.id && c.id.length > 12 ? c.id.substring(0, 12) + '...' : (c.id || '—');
+                const options = [0,1,2,3,4].map(t =>
+                    `<option value="${t}" ${t === (c.team || 0) ? 'selected' : ''}>${TEAM_NAMES[t]}</option>`
+                ).join('');
+                html += `<tr>
+                    <td style="color:#fff;font-weight:600;">${c.name || '—'}</td>
+                    <td style="color:#94a3b8;font-family:monospace;font-size:0.8rem;" title="${c.id || ''}">${shortId}</td>
+                    <td class="td-team"><select onchange="updateCardTeam('${c.id}', this.value)">${options}</select></td>
+                    <td class="td-actions"><button class="danger" onclick="deleteCard('${c.id}', '${(c.name||'').replace(/'/g, "\\'")}')">Elimina</button></td>
+                </tr>`;
+            });
+            html += '</table>';
+            list.innerHTML = html;
+        }
+
+        async function addCard() {
+            const name = $('card-name').value.trim();
+            const id = $('card-id').value.trim();
+            const team = parseInt($('card-team').value);
+            if (!name || !id) { showMsg('cards-msg', 'Inserisci nome e ID della carta.', false); return; }
+            const res = await api('/api/admin/cards/add', 'POST', { name, id, team });
+            if (res) {
+                showMsg('cards-msg', 'Carta aggiunta.', true);
+                $('card-name').value = '';
+                $('card-id').value = '';
+                $('card-team').value = '0';
+                refreshCardsList();
+            } else {
+                showMsg('cards-msg', "Errore nell'aggiunta della carta.", false);
+            }
+        }
+
+        async function updateCardTeam(id, team) {
+            if (!id) return;
+            await api('/api/admin/cards/' + encodeURIComponent(id) + '/team', 'POST', { team: parseInt(team) });
+        }
+
+        async function deleteCard(id, name) {
+            if (!confirm('Eliminare la carta "' + name + '"?')) return;
+            const res = await api('/api/admin/cards/' + encodeURIComponent(id), 'DELETE');
+            if (res) {
+                showMsg('cards-msg', 'Carta eliminata.', true);
+                refreshCardsList();
+            } else {
+                showMsg('cards-msg', "Errore nell'eliminazione.", false);
+            }
+        }
+
+        async function pushCards() {
+            if (!confirm('Inviare tutte le carte ai telefoni connessi?')) return;
+            const res = await api('/api/admin/cards/push', 'POST');
+            showMsg('cards-msg', res ? 'Carte inviate ai telefoni.' : 'Errore nell\'invio.', !!res);
+        }
+
+        // ===== 3. DATABASE MANAGEMENT =====
+        async function clearDB(what) {
+            const labels = { games: 'partite vecchie', cards: 'carte', players: 'giocatori', all: 'TUTTO il database' };
+            if (!confirm('Sei sicuro di voler cancellare ' + labels[what] + '?')) return;
+            if (what === 'all' && !confirm('ATTENZIONE: cancellera TUTTO. Confermi?')) return;
+            const res = await api('/api/admin/clear', 'POST', { what });
+            showMsg('db-msg', res ? 'Cancellazione completata.' : 'Errore nella cancellazione.', !!res);
+        }
+
+        // ===== 4. PASSWORD MANAGEMENT =====
+        async function changePassword() {
+            const cur = $('pw-current').value;
+            const nw = $('pw-new').value;
+            const cf = $('pw-confirm').value;
+            if (!cur || !nw) { showMsg('pw-msg', 'Compila tutti i campi.', false); return; }
+            if (nw.length < 4) { showMsg('pw-msg', 'La nuova password deve avere almeno 4 caratteri.', false); return; }
+            if (nw !== cf) { showMsg('pw-msg', 'Le nuove password non corrispondono.', false); return; }
+            const res = await api('/api/admin/auth/set', 'POST', { current_password: cur, new_password: nw });
+            if (res && res.success) {
+                showMsg('pw-msg', 'Password cambiata.', true);
+                $('pw-current').value = '';
+                $('pw-new').value = '';
+                $('pw-confirm').value = '';
+                if (res.token) setToken(res.token);
+            } else {
+                showMsg('pw-msg', (res && res.error) || 'Errore nel cambio password.', false);
+            }
+        }
+
+        // ===== INIT =====
+        (async function init() {
+            // Password sempre richiesta al rientro: si entra senza password solo
+            // se si arriva da dashboard/impostazioni nella stessa scheda del browser.
+            if (sessionStorage.getItem(TOKEN_KEY)) {
+                enterMain();
+                return;
+            }
+            showAuthGate(false);
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calvarina — Controllo Bandiere</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+        }
+        .wrap { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 1.2rem; flex: 1; }
+
+        .topbar { display: flex; justify-content: space-between; align-items: center; }
+        h1 { font-size: 1.3rem; color: #fff; }
+        .mode-tag {
+            background: rgba(242,105,70,0.2);
+            color: #ffb08a;
+            border: 1px solid rgba(242,105,70,0.35);
+            padding: 0.25rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .timer-card {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            border-radius: 20px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+        .timer-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8; }
+        .timer {
+            font-size: clamp(3rem, 14vw, 4.5rem);
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            margin-top: 0.3rem;
+            color: #fff;
+            text-shadow: 0 0 25px rgba(255,255,255,0.25);
+        }
+        .timer.low { color: #f87171; text-shadow: 0 0 25px rgba(248,113,113,0.5); animation: pulse 1s infinite; }
+        .timer-status { margin-top: 0.5rem; font-size: 0.9rem; font-weight: 700; color: #6ee7b7; }
+
+        .code-card {
+            text-align: center;
+            padding: 1.2rem;
+            border-radius: 16px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+        .code-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8; }
+        .big-code {
+            font-size: clamp(3.2rem, 16vw, 5rem);
+            font-weight: 900;
+            letter-spacing: 0.2em;
+            font-variant-numeric: tabular-nums;
+            margin-top: 0.4rem;
+            color: #ffb08a;
+            text-shadow: 0 0 30px rgba(242,105,70,0.5);
+        }
+        .code-hint { font-size: 0.75rem; color: #64748b; margin-top: 0.3rem; }
+
+        .teams-card {
+            padding: 1.2rem;
+            border-radius: 20px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            flex: 1;
+        }
+        .teams-card h2 {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.9rem;
+        }
+        .team-row {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            border: 1px solid rgba(148,163,184,0.15);
+            background: rgba(255,255,255,0.03);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            margin-bottom: 0.7rem;
+        }
+        .team-circle { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; }
+        .team-name { font-weight: 800; flex: 1; }
+        .team-flags { font-size: 0.85rem; font-weight: 700; color: #ffb08a; }
+        .team-code { font-size: 1.1rem; font-weight: 900; letter-spacing: 3px; font-variant-numeric: tabular-nums; }
+
+        .emergency-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #fff;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(185,28,28,0.4);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .emergency-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(185,28,28,0.5); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.75; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <h1>Controllo Bandiere</h1>
+            <span class="mode-tag" id="type-tag">Sparsa</span>
+        </div>
+
+        <div class="timer-card">
+            <div class="timer-label">Tempo rimasto</div>
+            <div class="timer" id="timer">--:--</div>
+            <div class="timer-status" id="timer-status"></div>
+        </div>
+
+        <div class="code-card" id="code-card" style="display:none;">
+            <div class="code-label" id="code-label">Codice della bandiera da trovare</div>
+            <div class="big-code" id="big-code">----</div>
+            <div class="code-hint" id="code-hint">Mostra questo codice a tutte le squadre.</div>
+        </div>
+
+        <div class="teams-card">
+            <h2 id="teams-title">Bandiere per squadra</h2>
+            <div id="teams-list"></div>
+        </div>
+
+        <button id="emergency-btn" class="emergency-btn" onclick="emergencyStop()">⛔ STOP DI EMERGENZA</button>
+    </div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const TEAM_NAMES = {1:'Squadra Rossa',2:'Squadra Blu',3:'Squadra Gialla',4:'Squadra Viola'};
+        const TEAM_COLORS = {1:'#ef4444',2:'#3b82f6',3:'#eab308',4:'#a855f7'};
+        const SHORT = {1:'Rossa',2:'Blu',3:'Gialla',4:'Viola'};
+        let statusData = null;
+
+        // Aperta dal pannello di controllo (direttore di gara) → stop emergenza visibile.
+        // Aperta dalla lobby per i giocatori (?playermode=1) → solo lettura/gioco.
+        if (new URLSearchParams(location.search).has('playermode')) {
+            document.getElementById('emergency-btn').style.display = 'none';
+        }
+
+        async function api(url, method = 'GET', body = null) {
+            const opts = { method, headers: { 'Content-Type': 'application/json' } };
+            if (body) opts.body = JSON.stringify(body);
+            try {
+                const r = await fetch(url, opts);
+                return r.ok ? r.json() : null;
+            } catch { return null; }
+        }
+
+        function formatTime(sec) {
+            if (sec == null || sec <= 0) return '0:00';
+            const m = Math.floor(sec / 60), s = Math.round(sec % 60) % 60;
+            return m + ':' + String(s).padStart(2, '0');
+        }
+
+        function renderCode() {
+            const type = statusData.flag_type || 'sparsa';
+            const nfc = !!statusData.nfc_flags;
+            const card = $('code-card');
+            if (type === 'sparsa' && !nfc) {
+                card.style.display = '';
+                $('code-label').textContent = 'Codice della bandiera da trovare';
+                api('/api/admin/flagcode').then(r => { $('big-code').textContent = (r && r.code) || '----'; });
+            } else {
+                card.style.display = 'none';
+            }
+        }
+
+        function renderTeams() {
+            const list = $('teams-list');
+            list.innerHTML = '';
+            const type = statusData.flag_type || 'sparsa';
+            const players = ((statusData && statusData.players) ? statusData.players : []).length
+                ? statusData.players : [];
+            let present = [];
+            api('/api/players').then(pd => {
+                present = [...new Set((pd?.players || []).map(p => p.team).filter(t => t >= 1 && t <= 4))];
+                const teamFlags = statusData.team_flags || {};
+                const codes = statusData.flag_codes || {};
+                $('teams-title').textContent = type === 'sparsa'
+                    ? 'Squadre in partita'
+                    : 'Bandiere per squadra';
+                if (present.length === 0) {
+                    list.innerHTML = '<div style="text-align:center;color:#64748b;padding:1rem;">Nessuna squadra presente.</div>';
+                    return;
+                }
+                present.forEach(t => {
+                    const row = document.createElement('div');
+                    row.className = 'team-row';
+                    row.innerHTML = `
+                        <span class="team-circle" style="background:${TEAM_COLORS[t]};box-shadow:0 0 12px ${TEAM_COLORS[t]}"></span>
+                        <span class="team-name">${TEAM_NAMES[t]}</span>
+                        ${type !== 'sparsa'
+                            ? '<span class="team-flags">' + (teamFlags[t] || 0) + ' bandiere</span>'
+                            : '<span class="team-flags">' + (present.filter(x => x === t).length ? '' : '') + '&nbsp;</span>'}
+                        ${(type === 'statica' && !statusData.nfc_flags && codes[t])
+                            ? '<span class="team-code">' + codes[t] + '</span>'
+                            : ''}
+                    `;
+                    list.appendChild(row);
+                });
+            });
+        }
+
+        async function emergencyStop() {
+            if (!confirm('Interrompere la partita per emergenza? I risultati saranno nulli.')) return;
+            await api('/api/admin/stop', 'POST');
+        }
+
+        async function refresh() {
+            statusData = await api('/api/status');
+            if (!statusData) return;
+            if (statusData.status !== 'in_game' && statusData.status !== 'break' && statusData.status !== 'paused') {
+                location.href = '/admin';
+                return;
+            }
+            $('type-tag').textContent = { sparsa:'Sparsa', statica:'Statica', dinamica:'Dinamica' }[statusData.flag_type] || statusData.flag_type;
+            const timerEl = $('timer');
+            timerEl.textContent = formatTime(statusData.time_left_sec);
+            timerEl.classList.toggle('low', (statusData.time_left_sec || 0) <= 30);
+            const st = $('timer-status');
+            if (statusData.status === 'break') {
+                st.textContent = 'PAUSA BANDIERA — riprendi quando tutti sono Pronti';
+            } else if (statusData.status === 'paused') {
+                st.textContent = 'IN PAUSA — usa Riprendi dal pannello';
+            } else {
+                st.textContent = '';
+            }
+            renderCode();
+            renderTeams();
+        }
+
+        setInterval(refresh, 1000);
+        refresh();
+    </script>
+</body>
+</html>

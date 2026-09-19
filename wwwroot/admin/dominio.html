@@ -173,7 +173,7 @@
 
         <div id="status-msg" class="status-msg" style="display:none;"></div>
 
-        <button class="emergency-btn" onclick="emergencyStop()">⛔ STOP DI EMERGENZA</button>
+        <button id="emergency-btn" class="emergency-btn" onclick="emergencyStop()">⛔ STOP DI EMERGENZA</button>
     </div>
 
     <script>
@@ -185,6 +185,12 @@
         const DEFAULT_FILL = '#6b7280';
         const SHORT = {1:'Rossa',2:'Blu',3:'Gialla',4:'Viola'};
         let statusData = null;
+
+        // Aperta dal pannello di controllo (direttore di gara) → stop emergenza visibile.
+        // Aperta dalla lobby per i giocatori (?playermode=1) → solo gioco, niente stop.
+        if (new URLSearchParams(location.search).has('playermode')) {
+            document.getElementById('emergency-btn').style.display = 'none';
+        }
 
         async function api(url, method = 'GET', body = null) {
             const opts = { method, headers: { 'Content-Type': 'application/json' } };
