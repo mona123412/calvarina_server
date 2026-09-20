@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calvarina — Gameplay</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #6b7280;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            transition: background-color 0.6s ease;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(15,23,42,0.28), rgba(15,23,42,0.58));
+            pointer-events: none;
+            z-index: 0;
+        }
+        .wrap { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 1.2rem; flex: 1; position: relative; z-index: 1; }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1 { font-size: 1.3rem; color: #fff; }
+        .mode-tag {
+            background: rgba(168,85,247,0.2);
+            color: #d8b4fe;
+            border: 1px solid rgba(168,85,247,0.35);
+            padding: 0.25rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .timer-card {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            border-radius: 20px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+        .timer-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8; }
+        .timer {
+            font-size: clamp(3rem, 14vw, 4.5rem);
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            margin-top: 0.3rem;
+            color: #fff;
+            text-shadow: 0 0 25px rgba(255,255,255,0.25);
+        }
+        .timer.low { color: #f87171; text-shadow: 0 0 25px rgba(248,113,113,0.5); animation: pulse 1s infinite; }
+
+        .current-card {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 16px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+        .current-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8; margin-bottom: 0.4rem; }
+        .current-team { font-size: 1.2rem; font-weight: 800; }
+
+        /* Scoreboard cards */
+        .score-card {
+            padding: 1.2rem;
+            border-radius: 20px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+        .score-card h2 {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.9rem;
+        }
+        .team-score-row {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            padding: 0.7rem 0;
+            border-bottom: 1px solid rgba(148,163,184,0.1);
+        }
+        .team-score-row:last-child { border-bottom: none; }
+        .team-circle { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
+        .team-score-name { flex: 1; font-weight: 700; font-size: 0.95rem; }
+        .team-score-value {
+            font-size: 1.6rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            min-width: 3rem;
+            text-align: right;
+        }
+        .team-score-sub { font-size: 0.72rem; color: #94a3b8; }
+
+        .empty { text-align: center; color: #64748b; font-size: 0.85rem; padding: 1rem; }
+
+        /* Dominio team selector */
+        .team-grid { display: flex; flex-direction: column; gap: 0.8rem; }
+        .team-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            width: 100%;
+            border: 2px solid rgba(148,163,184,0.25);
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            padding: 1rem 1.1rem;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .team-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.35); }
+        .team-btn.active { box-shadow: 0 0 30px var(--glow, rgba(255,255,255,0.3)); }
+        .team-count { margin-left: auto; font-size: 0.8rem; font-weight: 600; color: #94a3b8; }
+        .hint { font-size: 0.8rem; color: #64748b; margin-top: 0.8rem; text-align: center; }
+
+        /* Bomb defuse code */
+        .bomb-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 20px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .bomb-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: #f87171; margin-bottom: 0.5rem; }
+        .bomb-code {
+            font-size: clamp(2rem, 12vw, 3.5rem);
+            font-weight: 900;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 8px;
+            color: #fbbf24;
+            text-shadow: 0 0 20px rgba(251,191,36,0.4);
+            padding: 0.5rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            border: 1px dashed rgba(251,191,36,0.3);
+        }
+
+        /* Status */
+        .status-msg {
+            text-align: center;
+            padding: 0.6rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .status-msg.err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+        .status-msg.ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+
+        .emergency-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #fff;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(185,28,28,0.4);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .emergency-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(185,28,28,0.5); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.75; }
+        }
+        @media (min-width: 700px) { .team-grid { flex-direction: row; flex-wrap: wrap; } .team-btn { flex: 1 1 calc(50% - 0.4rem); } }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <h1 id="page-title">Gameplay</h1>
+            <span class="mode-tag" id="mode-tag">—</span>
+        </div>
+
+        <div class="timer-card">
+            <div class="timer-label">Tempo rimasto</div>
+            <div class="timer" id="timer">--:--</div>
+        </div>
+
+        <div class="current-card">
+            <div class="current-label" id="current-label">Stato</div>
+            <div class="current-team" id="current-team">—</div>
+        </div>
+
+        <div id="mode-content"></div>
+
+        <div id="status-msg" class="status-msg" style="display:none;"></div>
+
+        <button class="emergency-btn" onclick="emergencyStop()">STOP DI EMERGENZA</button>
+    </div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const TEAM_NAMES = {1:'Squadra Rossa',2:'Squadra Blu',3:'Squadra Gialla',4:'Squadra Viola'};
+        const TEAM_SHORT = {1:'Rossa',2:'Blu',3:'Gialla',4:'Viola'};
+        const TEAM_COLORS = {1:'#ef4444',2:'#3b82f6',3:'#eab308',4:'#a855f7'};
+        const FILL_COLORS = {1:'#dc2626',2:'#2563eb',3:'#ca8a04',4:'#9333ea'};
+        const DEFAULT_FILL = '#6b7280';
+        const MODE_NAMES = {deathmatch:'Deathmatch',catturabandiera:'Cattura Bandiera',bomb:'Bomba',dominio:'Dominio'};
+
+        let statusData = null;
+        let playersCache = [];
+
+        async function api(url, method = 'GET', body = null) {
+            const opts = { method, headers: { 'Content-Type': 'application/json' } };
+            if (body) opts.body = JSON.stringify(body);
+            try {
+                const r = await fetch(url, opts);
+                return r.ok ? r.json() : null;
+            } catch { return null; }
+        }
+
+        function formatTime(sec) {
+            if (sec == null || sec <= 0) return '0:00';
+            const m = Math.floor(sec / 60), s = Math.round(sec % 60) % 60;
+            return m + ':' + String(s).padStart(2, '0');
+        }
+
+        function getTeamTotals(players) {
+            const totals = {};
+            (players || []).forEach(p => {
+                if (p.team >= 1 && p.team <= 4) {
+                    totals[p.team] = (totals[p.team] || 0) + (p.score || 0);
+                }
+            });
+            return totals;
+        }
+
+        function getTeamCounts(players) {
+            const counts = {};
+            (players || []).forEach(p => {
+                if (p.team >= 1 && p.team <= 4) {
+                    counts[p.team] = (counts[p.team] || 0) + 1;
+                }
+            });
+            return counts;
+        }
+
+        function getPresentTeams(players) {
+            return [...new Set((players || []).map(p => p.team).filter(t => t >= 1 && t <= 4))].sort();
+        }
+
+        function renderDeathmatchScoreboard(players) {
+            const totals = getTeamTotals(players);
+            const counts = getTeamCounts(players);
+            const present = getPresentTeams(players);
+            let html = '<div class="score-card"><h2>Punteggio (Morti)</h2>';
+            if (present.length === 0) {
+                html += '<div class="empty">Nessuna squadra presente.</div>';
+            } else {
+                present.sort((a, b) => (totals[a] || 0) - (totals[b] || 0));
+                present.forEach(t => {
+                    html += `<div class="team-score-row">
+                        <span class="team-circle" style="background:${TEAM_COLORS[t]};box-shadow:0 0 10px ${TEAM_COLORS[t]}"></span>
+                        <span class="team-score-name" style="color:${TEAM_COLORS[t]}">${TEAM_NAMES[t]}</span>
+                        <div style="text-align:right">
+                            <div class="team-score-value">${totals[t] || 0}</div>
+                            <div class="team-score-sub">${counts[t] || 0} giocatori</div>
+                        </div>
+                    </div>`;
+                });
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function renderCatturaBandieraScoreboard(players) {
+            const totals = getTeamTotals(players);
+            const counts = getTeamCounts(players);
+            const present = getPresentTeams(players);
+            let html = '<div class="score-card"><h2>Bandiere Catturate</h2>';
+            if (present.length === 0) {
+                html += '<div class="empty">Nessuna squadra presente.</div>';
+            } else {
+                present.sort((a, b) => (totals[b] || 0) - (totals[a] || 0));
+                present.forEach(t => {
+                    html += `<div class="team-score-row">
+                        <span class="team-circle" style="background:${TEAM_COLORS[t]};box-shadow:0 0 10px ${TEAM_COLORS[t]}"></span>
+                        <span class="team-score-name" style="color:${TEAM_COLORS[t]}">${TEAM_NAMES[t]}</span>
+                        <div style="text-align:right">
+                            <div class="team-score-value">${totals[t] || 0}</div>
+                            <div class="team-score-sub">${counts[t] || 0} giocatori</div>
+                        </div>
+                    </div>`;
+                });
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function renderDominioSelector(players) {
+            const present = getPresentTeams(players);
+            let html = '<div class="score-card"><h2>Seleziona la squadra che controlla il punto</h2><div class="team-grid">';
+            if (present.length === 0) {
+                html += '<div class="empty">Nessuna squadra presente in partita.</div>';
+            } else {
+                present.forEach(t => {
+                    const count = (players || []).filter(p => p.team === t).length;
+                    const active = statusData && statusData.dominio_team === t;
+                    html += `<button class="team-btn${active ? ' active' : ''}" style="border-color:${active ? TEAM_COLORS[t] : 'rgba(148,163,184,0.25)'};--glow:${TEAM_COLORS[t]}66" onclick="setDominio(${t})">
+                        <span class="team-circle" style="background:${TEAM_COLORS[t]};box-shadow:0 0 12px ${TEAM_COLORS[t]}"></span>
+                        <span>${TEAM_NAMES[t]}</span>
+                        <span class="team-count">${count} giocatori</span>
+                    </button>`;
+                });
+            }
+            html += '</div><div class="hint">Tocca il colore della squadra presente dal punto di controllo.</div></div>';
+            return html;
+        }
+
+        function renderBombCode() {
+            const code = statusData ? statusData.bomb_defuse_code : '';
+            if (!code) return '';
+            return `<div class="bomb-card">
+                <div class="bomb-label">Codice di Disinnesto</div>
+                <div class="bomb-code">${esc(code)}</div>
+            </div>`;
+        }
+
+        function renderModeContent(mode, players) {
+            const container = $('mode-content');
+            switch (mode) {
+                case 'deathmatch':
+                    container.innerHTML = renderDeathmatchScoreboard(players);
+                    break;
+                case 'catturabandiera':
+                    container.innerHTML = renderCatturaBandieraScoreboard(players);
+                    break;
+                case 'dominio':
+                    container.innerHTML = renderDominioSelector(players);
+                    break;
+                case 'bomb':
+                    container.innerHTML = renderBombCode();
+                    break;
+                default:
+                    container.innerHTML = '<div class="score-card"><div class="empty">Modalit&agrave; sconosciuta: ' + esc(mode) + '</div></div>';
+            }
+        }
+
+        function updateDominioBackground() {
+            const t = statusData ? statusData.dominio_team : 0;
+            document.body.style.backgroundColor = t >= 1 && t <= 4 ? FILL_COLORS[t] : DEFAULT_FILL;
+        }
+
+        function updateCurrentInfo() {
+            const mode = statusData ? statusData.mode : '';
+            const t = statusData ? statusData.dominio_team : 0;
+
+            $('mode-tag').textContent = MODE_NAMES[mode] || mode || '—';
+
+            switch (mode) {
+                case 'dominio':
+                    $('current-label').textContent = 'Squadra in dominio';
+                    $('current-team').textContent = t >= 1 && t <= 4 ? TEAM_NAMES[t] : 'Nessuna squadra';
+                    $('current-team').style.color = TEAM_COLORS[t] || '#94a3b8';
+                    $('current-team').style.textShadow = t ? '0 0 20px ' + TEAM_COLORS[t] : 'none';
+                    updateDominioBackground();
+                    break;
+                case 'deathmatch':
+                    $('current-label').textContent = 'Modalit&agrave;';
+                    $('current-team').textContent = 'Deathmatch';
+                    $('current-team').style.color = '#f87171';
+                    $('current-team').style.textShadow = 'none';
+                    document.body.style.backgroundColor = DEFAULT_FILL;
+                    break;
+                case 'catturabandiera':
+                    $('current-label').textContent = 'Modalit&agrave;';
+                    $('current-team').textContent = 'Cattura Bandiera';
+                    $('current-team').style.color = '#60a5fa';
+                    $('current-team').style.textShadow = 'none';
+                    document.body.style.backgroundColor = DEFAULT_FILL;
+                    break;
+                case 'bomb':
+                    $('current-label').textContent = 'Modalit&agrave;';
+                    $('current-team').textContent = 'Bomba';
+                    $('current-team').style.color = '#fbbf24';
+                    $('current-team').style.textShadow = 'none';
+                    document.body.style.backgroundColor = DEFAULT_FILL;
+                    break;
+                default:
+                    $('current-label').textContent = 'Stato';
+                    $('current-team').textContent = '—';
+                    $('current-team').style.color = '#94a3b8';
+                    $('current-team').style.textShadow = 'none';
+                    document.body.style.backgroundColor = DEFAULT_FILL;
+            }
+        }
+
+        function updateTimer() {
+            const timerEl = $('timer');
+            timerEl.textContent = formatTime(statusData ? statusData.time_left_sec : 0);
+            timerEl.classList.toggle('low', (statusData ? statusData.time_left_sec : 0) <= 30);
+        }
+
+        function showMsg(text, isErr) {
+            const el = $('status-msg');
+            el.style.display = text ? '' : 'none';
+            el.className = 'status-msg ' + (isErr ? 'err' : 'ok');
+            el.textContent = text || '';
+        }
+
+        async function setDominio(team) {
+            const res = await api('/api/admin/dominio', 'POST', { player_id: 0, team });
+            if (res) {
+                refresh();
+                showMsg(TEAM_SHORT[team] + ' è ora in dominio.', false);
+                setTimeout(() => showMsg('', false), 1500);
+            }
+        }
+
+        async function emergencyStop() {
+            if (!confirm('Interrompere la partita per emergenza? I risultati saranno nulli.')) return;
+            await api('/api/admin/stop', 'POST');
+        }
+
+        async function refresh() {
+            statusData = await api('/api/status');
+            if (!statusData) {
+                showMsg('Server non raggiungibile.', true);
+                return;
+            }
+
+            if (statusData.status !== 'in_game') {
+                location.href = '/admin/dashboard.html';
+                return;
+            }
+
+            const mode = statusData.mode || 'deathmatch';
+            $('page-title').textContent = MODE_NAMES[mode] || 'Gameplay';
+
+            updateCurrentInfo();
+            updateTimer();
+
+            const playersData = await api('/api/players');
+            playersCache = playersData?.players || [];
+
+            renderModeContent(mode, playersCache);
+        }
+
+        function esc(s) {
+            const d = document.createElement('div');
+            d.textContent = s || '';
+            return d.innerHTML;
+        }
+
+        setInterval(refresh, 1000);
+        refresh();
+    </script>
+</body>
+</html>

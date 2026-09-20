@@ -269,7 +269,7 @@
             }
             // Partita finita (o non più in corso): torna alla pagina principale
             if (statusData.status !== 'in_game' || statusData.mode !== 'dominio') {
-                location.href = '/admin';
+                location.href = '/admin/dashboard.html';
                 return;
             }
             renderCurrent();

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using CalvarinaServer.Services;
 
 namespace CalvarinaServer.Models;
 
@@ -89,6 +90,43 @@ public class GameStatusResponse
 
     [JsonPropertyName("end_reason")]
     public string EndReason { get; set; } = "";
+
+    // Cattura Bandiera settings
+    [JsonPropertyName("flag_use_nfc")]
+    public bool FlagUseNfc { get; set; }
+
+    [JsonPropertyName("flag_type")]
+    public string FlagType { get; set; } = "statica";
+
+    [JsonPropertyName("flag_target")]
+    public int FlagTarget { get; set; }
+
+    [JsonPropertyName("flag_stop_on_capture")]
+    public bool FlagStopOnCapture { get; set; }
+
+    [JsonPropertyName("flag_end_on_all")]
+    public bool FlagEndOnAll { get; set; }
+
+    [JsonPropertyName("flag_reset_on_capture")]
+    public bool FlagResetOnCapture { get; set; }
+
+    // Flag ownership (runtime, catturabandiera)
+    [JsonPropertyName("flag_version")]
+    public int FlagVersion { get; set; }
+
+    [JsonPropertyName("flag_ownership")]
+    public Dictionary<string, int>? FlagOwnership { get; set; }
+
+    // Card version (for sync)
+    [JsonPropertyName("card_version")]
+    public int CardVersion { get; set; }
+
+    // Page access settings
+    [JsonPropertyName("open_pages_from_lobby")]
+    public bool OpenPagesFromLobby { get; set; }
+
+    [JsonPropertyName("open_pages_from_dashboard")]
+    public bool OpenPagesFromDashboard { get; set; }
 }
 
 public class PlayerResponse
@@ -137,6 +175,39 @@ public class DefuseRequest
 
     [JsonPropertyName("code")]
     public string Code { get; set; } = "";
+}
+
+public class FlagScanRequest
+{
+    [JsonPropertyName("player_id")]
+    public int PlayerId { get; set; }
+
+    [JsonPropertyName("card_id")]
+    public string CardId { get; set; } = "";
+}
+
+public class FlagScanResponse
+{
+    [JsonPropertyName("success")]
+    public bool Success { get; set; }
+
+    [JsonPropertyName("reason")]
+    public string Reason { get; set; } = "";
+
+    [JsonPropertyName("stolen")]
+    public bool Stolen { get; set; }
+
+    [JsonPropertyName("previous_owner")]
+    public int PreviousOwner { get; set; }
+
+    [JsonPropertyName("new_owner")]
+    public int NewOwner { get; set; }
+
+    [JsonPropertyName("game_ended")]
+    public bool GameEnded { get; set; }
+
+    [JsonPropertyName("winner_team")]
+    public int WinnerTeam { get; set; }
 }
 
 // ── End-of-game results ──
@@ -240,6 +311,104 @@ public class AdminSettingsRequest
 
     [JsonPropertyName("remote_pause")]
     public bool? RemotePause { get; set; }
+
+    // Cattura Bandiera settings
+    [JsonPropertyName("flag_use_nfc")]
+    public bool? FlagUseNfc { get; set; }
+
+    [JsonPropertyName("flag_type")]
+    public string? FlagType { get; set; }
+
+    [JsonPropertyName("flag_target")]
+    public int? FlagTarget { get; set; }
+
+    [JsonPropertyName("flag_stop_on_capture")]
+    public bool? FlagStopOnCapture { get; set; }
+
+    [JsonPropertyName("flag_end_on_all")]
+    public bool? FlagEndOnAll { get; set; }
+
+    [JsonPropertyName("flag_reset_on_capture")]
+    public bool? FlagResetOnCapture { get; set; }
+
+    // Page access settings
+    [JsonPropertyName("open_pages_from_lobby")]
+    public bool? OpenPagesFromLobby { get; set; }
+
+    [JsonPropertyName("open_pages_from_dashboard")]
+    public bool? OpenPagesFromDashboard { get; set; }
+}
+
+public class AdminPasswordRequest
+{
+    [JsonPropertyName("password")]
+    public string Password { get; set; } = "";
+}
+
+public class AdminPasswordSetRequest
+{
+    [JsonPropertyName("current_password")]
+    public string CurrentPassword { get; set; } = "";
+
+    [JsonPropertyName("new_password")]
+    public string NewPassword { get; set; } = "";
+}
+
+public class CardAddRequest
+{
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "";
+
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    [JsonPropertyName("team")]
+    public int Team { get; set; }
+}
+
+public class CardUpdateTeamRequest
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    [JsonPropertyName("team")]
+    public int Team { get; set; }
+}
+
+public class CardRemoveRequest
+{
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+}
+
+public class CardsResponse
+{
+    [JsonPropertyName("version")]
+    public int Version { get; set; }
+
+    [JsonPropertyName("cards")]
+    public List<NfcCardEntry> Cards { get; set; } = new();
+}
+
+public class NfcValidateRequest
+{
+    [JsonPropertyName("uid")]
+    public string Uid { get; set; } = "";
+
+    [JsonPropertyName("team")]
+    public int Team { get; set; }
+}
+
+public class NfcValidateResponse
+{
+    [JsonPropertyName("valid")]
+    public bool Valid { get; set; }
+
+    [JsonPropertyName("card_name")]
+    public string CardName { get; set; } = "";
+
+    [JsonPropertyName("card_team")]
+    public int CardTeam { get; set; }
 }
 
 public class StartGameRequest

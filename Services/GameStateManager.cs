@@ -17,6 +17,13 @@ public class Player
     public int Flags { get; set; }
 }
 
+public class NfcCardEntry
+{
+    public string Name { get; set; } = "";
+    public string Id { get; set; } = "";
+    public int Team { get; set; }
+}
+
 public class GameStateManager
 {
     private readonly ConcurrentDictionary<int, Player> _players = new();
@@ -32,6 +39,32 @@ public class GameStateManager
     public bool Joinable { get; set; } = true;
     public bool RequireReady { get; set; } = true;
     public bool RemotePause { get; set; } = false;
+
+    // Cattura Bandiera settings
+    public bool FlagUseNfc { get; set; } = true;
+    public string FlagType { get; set; } = "statica"; // sparsa | statica | dinamica
+    public int FlagTarget { get; set; } = 5; // bandiere da catturare per vincere (sparsa only)
+    public bool FlagStopOnCapture { get; set; } = true;
+    public bool FlagEndOnAll { get; set; } = false; // finisce quando tutte le bandiere vergini sono prese
+    public bool FlagResetOnCapture { get; set; } = false; // resetta bandiere catturate (sparsa)
+
+    // Page access settings
+    public bool OpenPagesFromLobby { get; set; } = true;
+    public bool OpenPagesFromDashboard { get; set; } = true;
+
+    // Admin password (null = no password required)
+    private string? _adminPassword;
+
+    // NFC card storage (server-side)
+    private readonly List<NfcCardEntry> _cards = new();
+    private int _cardVersion = 0;
+
+    // Flag ownership tracking (catturabandiera)
+    // card_id → team that currently owns the flag
+    private readonly Dictionary<string, int> _flagOwnership = new(StringComparer.OrdinalIgnoreCase);
+    // card_ids that have never been stolen (for statica virginity check)
+    private readonly HashSet<string> _virginFlags = new(StringComparer.OrdinalIgnoreCase);
+    private int _flagVersion = 0;
 
     // Game runtime
     public int TimeLeftSec { get; private set; }
@@ -358,6 +391,10 @@ public class GameStateManager
         if (Mode == "bomb")
             BombDefuseCode = GenerateDefuseCode();
 
+        // Initialize flag ownership for catturabandiera
+        if (Mode == "catturabandiera")
+            InitializeFlagOwnership();
+
         OnStateChanged?.Invoke();
 
         var endTime = DateTime.UtcNow.AddSeconds(TimeMinutes * 60);
@@ -576,7 +613,8 @@ public class GameStateManager
 
     public GameStatusResponse GetStatus()
     {
-        return new GameStatusResponse
+        var (ownership, flagVersion) = GetFlagOwnership();
+        var status = new GameStatusResponse
         {
             Status = Status,
             Mode = Mode,
@@ -593,8 +631,20 @@ public class GameStateManager
             GameStartMs = _gameStartTime is DateTime gst ? new DateTimeOffset(gst).ToUnixTimeMilliseconds() : 0,
             DominioTeam = DominioTeam,
             BombDefuseCode = BombDefuseCode,
-            EndReason = EndReason
+            EndReason = EndReason,
+            FlagUseNfc = FlagUseNfc,
+            FlagType = FlagType,
+            FlagTarget = FlagTarget,
+            FlagStopOnCapture = FlagStopOnCapture,
+            FlagEndOnAll = FlagEndOnAll,
+            FlagResetOnCapture = FlagResetOnCapture,
+            FlagVersion = flagVersion,
+            FlagOwnership = ownership,
+            CardVersion = GetCardVersion(),
+            OpenPagesFromLobby = OpenPagesFromLobby,
+            OpenPagesFromDashboard = OpenPagesFromDashboard
         };
+        return status;
     }
 
     public List<PlayerResponse> GetPlayers()
@@ -627,7 +677,343 @@ public class GameStateManager
         if (req.Joinable.HasValue) Joinable = req.Joinable.Value;
         if (req.RequireReady.HasValue) RequireReady = req.RequireReady.Value;
         if (req.RemotePause.HasValue) RemotePause = req.RemotePause.Value;
+        if (req.FlagUseNfc.HasValue) FlagUseNfc = req.FlagUseNfc.Value;
+        if (req.FlagType != null) FlagType = req.FlagType;
+        if (req.FlagTarget.HasValue) FlagTarget = req.FlagTarget.Value;
+        if (req.FlagStopOnCapture.HasValue) FlagStopOnCapture = req.FlagStopOnCapture.Value;
+        if (req.FlagEndOnAll.HasValue) FlagEndOnAll = req.FlagEndOnAll.Value;
+        if (req.FlagResetOnCapture.HasValue) FlagResetOnCapture = req.FlagResetOnCapture.Value;
+        if (req.OpenPagesFromLobby.HasValue) OpenPagesFromLobby = req.OpenPagesFromLobby.Value;
+        if (req.OpenPagesFromDashboard.HasValue) OpenPagesFromDashboard = req.OpenPagesFromDashboard.Value;
         OnStateChanged?.Invoke();
+    }
+
+    // ── Admin Password ──
+
+    public bool HasPassword()
+    {
+        return _adminPassword != null;
+    }
+
+    public bool ValidatePassword(string? password)
+    {
+        if (_adminPassword == null) return true; // no password set
+        if (string.IsNullOrEmpty(password)) return false;
+        // Accept both raw and pre-hashed passwords
+        string toCheck = password.Length == 64 && password.All(c => "0123456789abcdef".Contains(c))
+            ? password
+            : ComputeSha256Raw(password);
+        return string.Equals(toCheck, _adminPassword, StringComparison.Ordinal);
+    }
+
+    public void SetPassword(string newPassword)
+    {
+        if (string.IsNullOrEmpty(newPassword))
+        {
+            _adminPassword = null;
+        }
+        else
+        {
+            // Always store as hash
+            _adminPassword = newPassword.Length == 64 && newPassword.All(c => "0123456789abcdef".Contains(c))
+                ? newPassword
+                : ComputeSha256Raw(newPassword);
+        }
+    }
+
+    private static string ComputeSha256Raw(string input)
+    {
+        var bytes = System.Text.Encoding.UTF8.GetBytes(input);
+        using var sha = System.Security.Cryptography.SHA256.Create();
+        var hash = sha.ComputeHash(bytes);
+        return Convert.ToHexString(hash).ToLowerInvariant();
+    }
+
+    // ── Card Management ──
+
+    public List<NfcCardEntry> GetCards()
+    {
+        lock (_lock) { return new List<NfcCardEntry>(_cards); }
+    }
+
+    public int GetCardVersion()
+    {
+        lock (_lock) { return _cardVersion; }
+    }
+
+    public bool AddCard(string name, string id, int team)
+    {
+        lock (_lock)
+        {
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(id))
+                return false;
+            if (_cards.Any(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase)))
+                return false; // duplicate
+            _cards.Add(new NfcCardEntry { Name = name.Trim(), Id = id.Trim().ToUpperInvariant(), Team = team });
+            _cardVersion++;
+        }
+        OnStateChanged?.Invoke();
+        return true;
+    }
+
+    public bool RemoveCard(string id)
+    {
+        lock (_lock)
+        {
+            var removed = _cards.RemoveAll(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+            if (removed > 0) _cardVersion++;
+        }
+        OnStateChanged?.Invoke();
+        return true;
+    }
+
+    public bool UpdateCardTeam(string id, int team)
+    {
+        lock (_lock)
+        {
+            var card = _cards.FirstOrDefault(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+            if (card == null) return false;
+            card.Team = team;
+            _cardVersion++;
+        }
+        OnStateChanged?.Invoke();
+        return true;
+    }
+
+    public void ClearCards()
+    {
+        lock (_lock) { _cards.Clear(); _cardVersion++; }
+        OnStateChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// Validates a scanned NFC UID against the card list for the given team.
+    /// Returns the card if found and team matches (or team==0 for any).
+    /// </summary>
+    public NfcCardEntry? ValidateNfcCard(string uid, int team)
+    {
+        lock (_lock)
+        {
+            return _cards.FirstOrDefault(c =>
+                c.Id.Equals(uid, StringComparison.OrdinalIgnoreCase) &&
+                (team == 0 || c.Team == team));
+        }
+    }
+
+    // ── Flag Ownership (Cattura Bandiera) ──
+
+    private void InitializeFlagOwnership()
+    {
+        lock (_lock)
+        {
+            _flagOwnership.Clear();
+            _virginFlags.Clear();
+
+            List<NfcCardEntry> cardsCopy;
+            cardsCopy = new List<NfcCardEntry>(_cards);
+
+            if (FlagType == "sparsa")
+            {
+                // Sparsa: all cards are neutral (team=0), scattered around
+                // Ownership starts as 0 (neutral) until scanned
+                foreach (var card in cardsCopy)
+                {
+                    _flagOwnership[card.Id] = 0;
+                    _virginFlags.Add(card.Id);
+                }
+            }
+            else
+            {
+                // Statica / Dinamica: each team has 1 flag in base
+                // Cards with team 1-4 start owned by that team
+                foreach (var card in cardsCopy)
+                {
+                    if (card.Team >= 1 && card.Team <= 4)
+                    {
+                        _flagOwnership[card.Id] = card.Team;
+                        _virginFlags.Add(card.Id);
+                    }
+                }
+            }
+
+            _flagVersion++;
+        }
+    }
+
+    /// <summary>
+    /// Processes a flag scan event. Returns the result of the scan.
+    /// </summary>
+    public FlagScanResult ScanFlag(int playerId, string cardId)
+    {
+        lock (_lock)
+        {
+            if (Status != "in_game" || Mode != "catturabandiera")
+                return new FlagScanResult { Success = false, Reason = "not_active" };
+
+            if (!_players.TryGetValue(playerId, out var player))
+                return new FlagScanResult { Success = false, Reason = "unknown_player" };
+
+            // Check if card exists in card list
+            var card = _cards.FirstOrDefault(c => c.Id.Equals(cardId, StringComparison.OrdinalIgnoreCase));
+            if (card == null)
+                return new FlagScanResult { Success = false, Reason = "invalid_card" };
+
+            // Check if card is registered as a flag (in ownership map)
+            if (!_flagOwnership.ContainsKey(cardId))
+                return new FlagScanResult { Success = false, Reason = "not_a_flag" };
+
+            int currentOwner = _flagOwnership[cardId];
+
+            if (FlagType == "sparsa")
+            {
+                // Sparsa: scan a neutral flag → capture it for your team
+                if (currentOwner == player.Team)
+                    return new FlagScanResult { Success = false, Reason = "already_yours" };
+
+                _flagOwnership[cardId] = player.Team;
+                player.Flags++;
+
+                _virginFlags.Remove(cardId);
+                _flagVersion++;
+
+                // Check if all flags captured (flag_end_on_all)
+                if (FlagEndOnAll && FlagTarget > 0)
+                {
+                    int teamFlags = _players.Values.Where(p => p.Team == player.Team).Sum(p => p.Flags);
+                    if (teamFlags >= FlagTarget)
+                    {
+                        // End game - this team wins
+                        return new FlagScanResult
+                        {
+                            Success = true,
+                            Stolen = currentOwner != 0,
+                            PreviousOwner = currentOwner,
+                            GameEnded = true,
+                            WinnerTeam = player.Team
+                        };
+                    }
+                }
+
+                return new FlagScanResult
+                {
+                    Success = true,
+                    Stolen = currentOwner != 0,
+                    PreviousOwner = currentOwner,
+                    NewOwner = player.Team
+                };
+            }
+            else if (FlagType == "statica")
+            {
+                // Statica: can only steal "virgin" flags from other teams
+                if (currentOwner == player.Team)
+                    return new FlagScanResult { Success = false, Reason = "already_yours" };
+
+                if (currentOwner < 1 || currentOwner > 4)
+                    return new FlagScanResult { Success = false, Reason = "neutral_flag" };
+
+                // Check virginity: only virgin flags can be stolen
+                if (!_virginFlags.Contains(cardId))
+                    return new FlagScanResult { Success = false, Reason = "not_virgin" };
+
+                // Steal the flag
+                int previousOwner = currentOwner;
+                _flagOwnership[cardId] = player.Team;
+                _virginFlags.Remove(cardId);
+                player.Flags++;
+
+                _flagVersion++;
+
+                // Check if all virgin flags stolen (flag_end_on_all)
+                if (FlagEndOnAll && _virginFlags.Count == 0)
+                {
+                    return new FlagScanResult
+                    {
+                        Success = true,
+                        Stolen = true,
+                        PreviousOwner = previousOwner,
+                        GameEnded = true,
+                        WinnerTeam = player.Team
+                    };
+                }
+
+                return new FlagScanResult
+                {
+                    Success = true,
+                    Stolen = true,
+                    PreviousOwner = previousOwner,
+                    NewOwner = player.Team
+                };
+            }
+            else if (FlagType == "dinamica")
+            {
+                // Dinamica: can steal any flag, even from other teams
+                if (currentOwner == player.Team)
+                    return new FlagScanResult { Success = false, Reason = "already_yours" };
+
+                if (currentOwner < 1 || currentOwner > 4)
+                    return new FlagScanResult { Success = false, Reason = "neutral_flag" };
+
+                int previousOwner = currentOwner;
+                _flagOwnership[cardId] = player.Team;
+                _virginFlags.Remove(cardId);
+                player.Flags++;
+
+                _flagVersion++;
+
+                // Dinamica: only ends with timer, no flag_end_on_all
+
+                return new FlagScanResult
+                {
+                    Success = true,
+                    Stolen = true,
+                    PreviousOwner = previousOwner,
+                    NewOwner = player.Team
+                };
+            }
+
+            return new FlagScanResult { Success = false, Reason = "unknown_mode" };
+        }
+    }
+
+    /// <summary>Returns the current flag ownership map and version.</summary>
+    public (Dictionary<string, int> ownership, int version) GetFlagOwnership()
+    {
+        lock (_lock)
+        {
+            return (new Dictionary<string, int>(_flagOwnership, StringComparer.OrdinalIgnoreCase), _flagVersion);
+        }
+    }
+
+    /// <summary>Check if flag_end_on_all should trigger game end based on current state.</summary>
+    public void CheckFlagEndCondition()
+    {
+        if (Mode != "catturabandiera" || !FlagEndOnAll) return;
+
+        lock (_lock)
+        {
+            if (FlagType == "sparsa" && FlagTarget > 0)
+            {
+                // Check if any team has reached the target
+                foreach (var teamGroup in _players.Values.Where(p => p.Team >= 1 && p.Team <= 4).GroupBy(p => p.Team))
+                {
+                    int teamFlags = teamGroup.Sum(p => p.Flags);
+                    if (teamFlags >= FlagTarget)
+                    {
+                        EndGame();
+                        return;
+                    }
+                }
+            }
+            else if (FlagType == "statica")
+            {
+                // Game ends when all virgin flags are stolen
+                if (_virginFlags.Count == 0)
+                {
+                    EndGame();
+                    return;
+                }
+            }
+        }
     }
 
     private void SaveGameResults()
@@ -676,4 +1062,15 @@ public class BombDefuseResult
 {
     public bool Success { get; set; }
     public string Reason { get; set; } = "";
+}
+
+public class FlagScanResult
+{
+    public bool Success { get; set; }
+    public string Reason { get; set; } = "";
+    public bool Stolen { get; set; }
+    public int PreviousOwner { get; set; }
+    public int NewOwner { get; set; }
+    public bool GameEnded { get; set; }
+    public int WinnerTeam { get; set; }
 }

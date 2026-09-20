@@ -219,10 +219,141 @@ app.MapGet("/api/admin/games/{id}", (int id, AppDbContext db) =>
         : Results.Ok(game);
 });
 
-app.MapGet("/", () => Results.Redirect("/admin"));
+// ── Admin Password Endpoints ──
+
+// POST /api/admin/password/validate — validate admin password
+app.MapPost("/api/admin/password/validate", (AdminPasswordRequest req, GameStateManager game) =>
+{
+    bool valid = game.ValidatePassword(req.Password);
+    return Results.Ok(new { valid });
+});
+
+// GET /api/admin/password/status — check if a password is set
+app.MapGet("/api/admin/password/status", (GameStateManager game) =>
+{
+    return Results.Ok(new { has_password = game.HasPassword() });
+});
+
+// POST /api/admin/password/set — set/change admin password
+app.MapPost("/api/admin/password/set", (AdminPasswordSetRequest req, GameStateManager game) =>
+{
+    if (!game.ValidatePassword(req.CurrentPassword))
+        return Results.BadRequest(new { success = false, error = "Password attuale errata." });
+    game.SetPassword(req.NewPassword);
+    return Results.Ok(new { success = true });
+});
+
+// ── Card Management Endpoints ──
+
+// GET /api/admin/cards — list all cards
+app.MapGet("/api/admin/cards", (GameStateManager game) =>
+{
+    return Results.Ok(new CardsResponse
+    {
+        Version = game.GetCardVersion(),
+        Cards = game.GetCards()
+    });
+});
+
+// POST /api/admin/cards/add — add a card
+app.MapPost("/api/admin/cards/add", (CardAddRequest req, GameStateManager game) =>
+{
+    bool ok = game.AddCard(req.Name, req.Id, req.Team);
+    return ok
+        ? Results.Ok(new { success = true, version = game.GetCardVersion() })
+        : Results.BadRequest(new { success = false, error = "Carta già presente o dati non validi." });
+});
+
+// POST /api/admin/cards/remove — remove a card
+app.MapPost("/api/admin/cards/remove", (CardRemoveRequest req, GameStateManager game) =>
+{
+    game.RemoveCard(req.Id);
+    return Results.Ok(new { success = true, version = game.GetCardVersion() });
+});
+
+// POST /api/admin/cards/update-team — update card team assignment
+app.MapPost("/api/admin/cards/update-team", (CardUpdateTeamRequest req, GameStateManager game) =>
+{
+    bool ok = game.UpdateCardTeam(req.Id, req.Team);
+    return ok
+        ? Results.Ok(new { success = true, version = game.GetCardVersion() })
+        : Results.BadRequest(new { success = false, error = "Carta non trovata." });
+});
+
+// POST /api/admin/cards/clear — clear all cards
+app.MapPost("/api/admin/cards/clear", (GameStateManager game) =>
+{
+    game.ClearCards();
+    return Results.Ok(new { success = true, version = game.GetCardVersion() });
+});
+
+// POST /api/nfc/validate — validate an NFC card UID
+app.MapPost("/api/nfc/validate", (NfcValidateRequest req, GameStateManager game) =>
+{
+    var card = game.ValidateNfcCard(req.Uid, req.Team);
+    if (card != null)
+        return Results.Ok(new NfcValidateResponse { Valid = true, CardName = card.Name, CardTeam = card.Team });
+    return Results.Ok(new NfcValidateResponse { Valid = false });
+});
+
+// ── Flag Scan Endpoints (Cattura Bandiera) ──
+
+// POST /api/flag/scan — phone reports scanning a flag card
+app.MapPost("/api/flag/scan", (FlagScanRequest req, GameStateManager game) =>
+{
+    var result = game.ScanFlag(req.PlayerId, req.CardId);
+    if (!result.Success)
+        return Results.Ok(new FlagScanResponse { Success = false, Reason = result.Reason });
+
+    var response = new FlagScanResponse
+    {
+        Success = true,
+        Stolen = result.Stolen,
+        PreviousOwner = result.PreviousOwner,
+        NewOwner = result.NewOwner,
+        GameEnded = result.GameEnded,
+        WinnerTeam = result.WinnerTeam
+    };
+
+    // If game ended due to flag capture, end it
+    if (result.GameEnded && result.WinnerTeam > 0)
+    {
+        game.EndGame();
+    }
+
+    // Check flag_end_on_all condition after each scan
+    game.CheckFlagEndCondition();
+
+    return Results.Ok(response);
+});
+
+// GET /api/flag/ownership — get current flag ownership map and version
+app.MapGet("/api/flag/ownership", (GameStateManager game) =>
+{
+    var (ownership, version) = game.GetFlagOwnership();
+    return Results.Ok(new { version, ownership });
+});
+
+// ── Push Cards to Phones ──
+// POST /api/admin/cards/push — trigger all phones to sync cards (phones poll for changes)
+// The sync happens via polling: phones check /api/status card_version and fetch /api/admin/cards if needed.
+
+app.MapGet("/", () => Results.Redirect("/admin/index.html"));
 
 // URL senza estensione della pagina di controllo Dominio (comodo da raggiungere)
 app.MapGet("/admin/dominio", () => Results.Redirect("/admin/dominio.html"));
+
+// URL comodo per la dashboard
+app.MapGet("/admin/dashboard", () => Results.Redirect("/admin/dashboard.html"));
+
+// URL comodo per la pagina di gioco
+app.MapGet("/admin/play", () => Results.Redirect("/admin/play.html"));
+
+// URL comodo per le impostazioni
+app.MapGet("/admin/settings", () => Results.Redirect("/admin/settings.html"));
+
+// Legacy redirect: vecchio /admin ora va alla nuova index
+app.MapGet("/admin", () => Results.Redirect("/admin/index.html"));
 
 // Lightweight schema migration for the GameResults table.
 // EnsureCreated() does not alter an existing DB file, so any column added
