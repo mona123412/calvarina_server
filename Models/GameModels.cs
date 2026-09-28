@@ -121,6 +121,9 @@ public class GameStatusResponse
     [JsonPropertyName("card_version")]
     public int CardVersion { get; set; }
 
+    [JsonPropertyName("fetch_cards_version")]
+    public int FetchCardsVersion { get; set; }
+
     // Page access settings
     [JsonPropertyName("open_pages_from_lobby")]
     public bool OpenPagesFromLobby { get; set; }
@@ -181,6 +184,30 @@ public class FlagScanRequest
 {
     [JsonPropertyName("player_id")]
     public int PlayerId { get; set; }
+
+    [JsonPropertyName("card_id")]
+    public string CardId { get; set; } = "";
+}
+
+public class CardScanRequest
+{
+    [JsonPropertyName("player_id")]
+    public int PlayerId { get; set; }
+
+    [JsonPropertyName("player_name")]
+    public string PlayerName { get; set; } = "";
+
+    [JsonPropertyName("uid")]
+    public string Uid { get; set; } = "";
+}
+
+public class CardRegisterResponse
+{
+    [JsonPropertyName("success")]
+    public bool Success { get; set; }
+
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = "";
 
     [JsonPropertyName("card_id")]
     public string CardId { get; set; } = "";
@@ -418,4 +445,13 @@ public class StartGameRequest
 
     [JsonPropertyName("time_minutes")]
     public int TimeMinutes { get; set; } = 10;
+}
+
+public class CardsSyncRequest
+{
+    [JsonPropertyName("player_id")]
+    public int PlayerId { get; set; }
+
+    [JsonPropertyName("cards")]
+    public List<NfcCardEntry> Cards { get; set; } = new();
 }

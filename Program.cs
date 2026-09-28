@@ -234,6 +234,27 @@ app.MapGet("/api/admin/password/status", (GameStateManager game) =>
     return Results.Ok(new { has_password = game.HasPassword() });
 });
 
+// POST /api/player/validate — phone validates its player ID with server
+app.MapPost("/api/player/validate", (PlayerActionRequest req, GameStateManager game) =>
+{
+#if DEBUG
+    DebugLog.Info("POST /api/player/validate", $"playerId={req.PlayerId}");
+#endif
+    bool valid = game.ValidatePlayer(req.PlayerId);
+    if (!valid)
+    {
+#if DEBUG
+        DebugLog.Info("POST /api/player/validate", "INVALID -> player_not_found");
+#endif
+        return Results.Ok(new { valid = false, reason = "player_not_found" });
+    }
+    var player = game.GetPlayers().FirstOrDefault(p => p.Id == req.PlayerId);
+#if DEBUG
+    DebugLog.Info("POST /api/player/validate", $"VALID -> name={player?.Name}, team={player?.Team}");
+#endif
+    return Results.Ok(new { valid = true, name = player?.Name, team = player?.Team });
+});
+
 // POST /api/admin/password/set — set/change admin password
 app.MapPost("/api/admin/password/set", (AdminPasswordSetRequest req, GameStateManager game) =>
 {
@@ -290,10 +311,44 @@ app.MapPost("/api/admin/cards/clear", (GameStateManager game) =>
 // POST /api/nfc/validate — validate an NFC card UID
 app.MapPost("/api/nfc/validate", (NfcValidateRequest req, GameStateManager game) =>
 {
+#if DEBUG
+    DebugLog.Info("POST /api/nfc/validate", $"uid={req.Uid}, team={req.Team}");
+#endif
     var card = game.ValidateNfcCard(req.Uid, req.Team);
     if (card != null)
+    {
+#if DEBUG
+        DebugLog.Info("POST /api/nfc/validate", $"VALID: {card.Name} (team={card.Team})");
+#endif
         return Results.Ok(new NfcValidateResponse { Valid = true, CardName = card.Name, CardTeam = card.Team });
+    }
+#if DEBUG
+    DebugLog.Info("POST /api/nfc/validate", "INVALID");
+#endif
     return Results.Ok(new NfcValidateResponse { Valid = false });
+});
+
+// POST /api/cards/scan — phone registers a scanned NFC card
+app.MapPost("/api/cards/scan", (CardScanRequest req, GameStateManager game) =>
+{
+#if DEBUG
+    DebugLog.Info("POST /api/cards/scan", $"playerId={req.PlayerId}, uid={req.Uid}");
+#endif
+    // Need to get player name from player ID
+    var players = game.GetPlayers();
+    var player = players.FirstOrDefault(p => p.Id == req.PlayerId);
+    var playerName = player?.Name ?? "Unknown";
+    
+    var result = game.RegisterScannedCard(req.Uid, req.PlayerId, playerName);
+#if DEBUG
+    DebugLog.Info("POST /api/cards/scan", $"result={result.Success}, msg={result.Message}");
+#endif
+    return Results.Ok(new CardRegisterResponse
+    {
+        Success = result.Success,
+        Message = result.Message,
+        CardId = result.CardId
+    });
 });
 
 // ── Flag Scan Endpoints (Cattura Bandiera) ──
@@ -337,6 +392,73 @@ app.MapGet("/api/flag/ownership", (GameStateManager game) =>
 // ── Push Cards to Phones ──
 // POST /api/admin/cards/push — trigger all phones to sync cards (phones poll for changes)
 // The sync happens via polling: phones check /api/status card_version and fetch /api/admin/cards if needed.
+app.MapPost("/api/admin/cards/push", (GameStateManager game) =>
+{
+#if DEBUG
+    DebugLog.Info("POST /api/admin/cards/push", $"oldVersion={game.GetCardVersion()}");
+#endif
+    // Increment card version to force phones to re-fetch
+    game.PushCards();
+    var newVersion = game.GetCardVersion();
+#if DEBUG
+    DebugLog.Info("POST /api/admin/cards/push", $"newVersion={newVersion}");
+#endif
+    return Results.Ok(new { success = true, version = newVersion });
+});
+
+// POST /api/admin/cards/fetch - trigger all phones to send their local cards to the server
+app.MapPost("/api/admin/cards/fetch", (GameStateManager game) =>
+{
+#if DEBUG
+    DebugLog.Info("POST /api/admin/cards/fetch", "");
+#endif
+    game.RequestFetchCards();
+    return Results.Ok(new { success = true, fetch_version = game.GetFetchCardsVersion() });
+});
+
+// POST /api/cards/sync - phones upload their local cards to the server
+app.MapPost("/api/cards/sync", (CardsSyncRequest req, GameStateManager game) =>
+{
+#if DEBUG
+    DebugLog.Info("POST /api/cards/sync", $"playerId={req.PlayerId}, cardsCount={req.Cards?.Count ?? 0}");
+#endif
+    var players = game.GetPlayers();
+    var player = players.FirstOrDefault(p => p.Id == req.PlayerId);
+    var playerName = player?.Name ?? "Unknown";
+
+    if (req.Cards != null && req.Cards.Any())
+    {
+        game.SyncPlayerCards(req.PlayerId, playerName, req.Cards);
+    }
+    return Results.Ok(new { success = true });
+});
+
+// GET /api/admin/cards/player/{playerId} — get cards scanned by a specific player
+app.MapGet("/api/admin/cards/player/{playerId:int}", (int playerId, GameStateManager game) =>
+{
+#if DEBUG
+    DebugLog.Info("GET /api/admin/cards/player/{playerId}", $"playerId={playerId}");
+#endif
+    var cards = game.GetCardsByPlayer(playerId);
+#if DEBUG
+    DebugLog.Info("GET /api/admin/cards/player/{playerId}", $"found {cards.Count} cards");
+#endif
+    return Results.Ok(new { playerId, cards });
+});
+
+// DEBUG: GET /api/admin/cards/debug — all cards with ScannedByPlayerId
+app.MapGet("/api/admin/cards/debug", (GameStateManager game) =>
+{
+#if DEBUG
+    DebugLog.Info("GET /api/admin/cards/debug", "");
+#endif
+    var cards = game.GetCards();
+    var players = game.GetPlayers();
+#if DEBUG
+    DebugLog.Info("GET /api/admin/cards/debug", $"cards={cards.Count}, players={players.Count}");
+#endif
+    return Results.Ok(new { cards, players });
+});
 
 app.MapGet("/", () => Results.Redirect("/admin/index.html"));
 

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using System.Diagnostics;
 using CalvarinaServer.Data;
 using CalvarinaServer.Models;
 
@@ -22,6 +23,7 @@ public class NfcCardEntry
     public string Name { get; set; } = "";
     public string Id { get; set; } = "";
     public int Team { get; set; }
+    public int ScannedByPlayerId { get; set; } = 0; // 0 = admin added, >0 = scanned by player
 }
 
 public class GameStateManager
@@ -58,6 +60,7 @@ public class GameStateManager
     // NFC card storage (server-side)
     private readonly List<NfcCardEntry> _cards = new();
     private int _cardVersion = 0;
+    private int _fetchCardsVersion = 0;
 
     // Flag ownership tracking (catturabandiera)
     // card_id → team that currently owns the flag
@@ -97,6 +100,9 @@ public class GameStateManager
     {
         _serviceProvider = serviceProvider;
         _heartbeatCheckTimer = new Timer(CheckHeartbeats, null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));
+#if DEBUG
+        DebugLog.Info(nameof(GameStateManager), "Initialized");
+#endif
     }
 
     // ── Team helpers ──
@@ -117,20 +123,42 @@ public class GameStateManager
 
     public int AddPlayer(string name, int team)
     {
+#if DEBUG
+        using var _ = DebugLog.Scope(nameof(AddPlayer), $"name={name}, team={team}");
+        DebugLog.Data(nameof(AddPlayer), "Status", Status);
+        DebugLog.Data(nameof(AddPlayer), "Joinable", Joinable);
+        DebugLog.Data(nameof(AddPlayer), "PlayersCount", _players.Count);
+        DebugLog.Data(nameof(AddPlayer), "MaxPlayers", MaxPlayers);
+#endif
+
         lock (_lock)
         {
             if (Status != "lobby" || !Joinable || _players.Count >= MaxPlayers)
+            {
+#if DEBUG
+                DebugLog.Warn(nameof(AddPlayer), "Rejected: lobby closed or full");
+#endif
                 return -1;
+            }
 
             var norm = Normalize(name);
             if (norm.Length == 0)
+            {
+#if DEBUG
+                DebugLog.Warn(nameof(AddPlayer), "Rejected: empty name");
+#endif
                 return -1;
+            }
 
-            // Duplicate name within the same team (case-insensitive, ignore spaces)
             bool duplicate = _players.Values.Any(p =>
                 p.Team == team && Normalize(p.Name) == norm);
             if (duplicate)
+            {
+#if DEBUG
+                DebugLog.Warn(nameof(AddPlayer), $"Rejected: duplicate name '{name}' in team {team}");
+#endif
                 return -2;
+            }
 
             int id = Interlocked.Increment(ref _nextPlayerId);
 
@@ -156,6 +184,10 @@ public class GameStateManager
 
             _players.TryAdd(id, player);
             OnStateChanged?.Invoke();
+
+#if DEBUG
+            DebugLog.Info(nameof(AddPlayer), $"Created playerId={id}, team={team}");
+#endif
             return id;
         }
     }
@@ -369,6 +401,13 @@ public class GameStateManager
 
     public void StartGame()
     {
+#if DEBUG
+        using var _ = DebugLog.Scope(nameof(StartGame));
+        DebugLog.Data(nameof(StartGame), "Mode", Mode);
+        DebugLog.Data(nameof(StartGame), "TimeMinutes", TimeMinutes);
+        DebugLog.Data(nameof(StartGame), "PlayersCount", _players.Count);
+#endif
+
         Status = "in_game";
         Countdown = 0;
         TimeLeftSec = TimeMinutes * 60;
@@ -396,6 +435,12 @@ public class GameStateManager
             InitializeFlagOwnership();
 
         OnStateChanged?.Invoke();
+
+#if DEBUG
+        DebugLog.Info(nameof(StartGame), "Game started");
+        if (Mode == "bomb")
+            DebugLog.Data(nameof(StartGame), "BombDefuseCode", BombDefuseCode);
+#endif
 
         var endTime = DateTime.UtcNow.AddSeconds(TimeMinutes * 60);
         _gameTimer = new Timer(_ =>
@@ -641,6 +686,7 @@ public class GameStateManager
             FlagVersion = flagVersion,
             FlagOwnership = ownership,
             CardVersion = GetCardVersion(),
+            FetchCardsVersion = GetFetchCardsVersion(),
             OpenPagesFromLobby = OpenPagesFromLobby,
             OpenPagesFromDashboard = OpenPagesFromDashboard
         };
@@ -695,6 +741,18 @@ public class GameStateManager
         return _adminPassword != null;
     }
 
+    public bool ValidatePlayer(int playerId)
+    {
+#if DEBUG
+        using var _ = DebugLog.Scope(nameof(ValidatePlayer), $"playerId={playerId}");
+#endif
+        var result = _players.ContainsKey(playerId);
+#if DEBUG
+        DebugLog.Info(nameof(ValidatePlayer), $"playerId={playerId} => {result}");
+#endif
+        return result;
+    }
+
     public bool ValidatePassword(string? password)
     {
         if (_adminPassword == null) return true; // no password set
@@ -736,9 +794,138 @@ public class GameStateManager
         lock (_lock) { return new List<NfcCardEntry>(_cards); }
     }
 
+    /// <summary>Get cards scanned by a specific player.</summary>
+    public List<NfcCardEntry> GetCardsByPlayer(int playerId)
+    {
+#if DEBUG
+        using var _ = DebugLog.Scope(nameof(GetCardsByPlayer), $"playerId={playerId}");
+#endif
+        lock (_lock)
+        {
+            var result = _cards.Where(c => c.ScannedByPlayerId == playerId).ToList();
+#if DEBUG
+            DebugLog.Info(nameof(GetCardsByPlayer), $"Found {result.Count} cards for playerId={playerId}");
+#endif
+            return result;
+        }
+    }
+
     public int GetCardVersion()
     {
         lock (_lock) { return _cardVersion; }
+    }
+
+    public int GetFetchCardsVersion()
+    {
+        lock (_lock) { return _fetchCardsVersion; }
+    }
+
+    /// <summary>Increment card version to force phone sync.</summary>
+    public void PushCards()
+    {
+#if DEBUG
+        using var _ = DebugLog.Scope(nameof(PushCards));
+        DebugLog.Data(nameof(PushCards), "OldVersion", _cardVersion);
+#endif
+        lock (_lock) { _cardVersion++; }
+        OnStateChanged?.Invoke();
+#if DEBUG
+        DebugLog.Info(nameof(PushCards), $"Version incremented to {_cardVersion}");
+#endif
+    }
+
+    /// <summary>Increment fetch version to ask phones to send their cards.</summary>
+    public void RequestFetchCards()
+    {
+        lock (_lock) { _fetchCardsVersion++; }
+        OnStateChanged?.Invoke();
+    }
+
+    /// <summary>Sync cards from a phone's local settings.</summary>
+    public void SyncPlayerCards(int playerId, string playerName, List<NfcCardEntry> cardsToSync)
+    {
+        lock (_lock)
+        {
+            bool changed = false;
+            foreach (var c in cardsToSync)
+            {
+                if (string.IsNullOrWhiteSpace(c.Id)) continue;
+                var normUid = c.Id.Trim().ToUpperInvariant();
+                
+                var existing = _cards.FirstOrDefault(x => x.Id.Equals(normUid, StringComparison.OrdinalIgnoreCase));
+                if (existing != null)
+                {
+                    // If the card exists, we can optionally update its ScannedByPlayerId and Team based on the phone's local data
+                    if (existing.ScannedByPlayerId != playerId)
+                    {
+                        existing.ScannedByPlayerId = playerId;
+                        existing.Team = c.Team;
+                        existing.Name = string.IsNullOrWhiteSpace(c.Name) ? $"Scanned by {playerName}" : c.Name;
+                        changed = true;
+                    }
+                }
+                else
+                {
+                    _cards.Add(new NfcCardEntry
+                    {
+                        Name = string.IsNullOrWhiteSpace(c.Name) ? $"Scanned by {playerName}" : c.Name,
+                        Id = normUid,
+                        Team = c.Team,
+                        ScannedByPlayerId = playerId
+                    });
+                    changed = true;
+                }
+            }
+            if (changed)
+            {
+                _cardVersion++;
+                OnStateChanged?.Invoke();
+            }
+        }
+    }
+
+    /// <summary>Phone registers a scanned NFC card. Adds to server list if new.</summary>
+    public CardRegisterResult RegisterScannedCard(string uid, int playerId, string playerName)
+    {
+#if DEBUG
+        using var _ = DebugLog.Scope(nameof(RegisterScannedCard), $"uid={uid}, playerId={playerId}, playerName={playerName}");
+#endif
+        lock (_lock)
+        {
+            if (string.IsNullOrWhiteSpace(uid))
+            {
+#if DEBUG
+                DebugLog.Warn(nameof(RegisterScannedCard), "Empty UID");
+#endif
+                return new CardRegisterResult { Success = false, Message = "UID vuoto" };
+            }
+
+            var normUid = uid.Trim().ToUpperInvariant();
+
+            if (_cards.Any(c => c.Id.Equals(normUid, StringComparison.OrdinalIgnoreCase)))
+            {
+#if DEBUG
+                DebugLog.Info(nameof(RegisterScannedCard), $"Card already exists: {normUid}");
+#endif
+                return new CardRegisterResult { Success = true, Message = "Carta già presente", CardId = normUid };
+            }
+
+            // Auto-assign name from player, team = 0 (neutral), track who scanned it
+            _cards.Add(new NfcCardEntry
+            {
+                Name = $"Scanned by {playerName}",
+                Id = normUid,
+                Team = 0,
+                ScannedByPlayerId = playerId
+            });
+            _cardVersion++;
+            OnStateChanged?.Invoke();
+
+#if DEBUG
+            DebugLog.Info(nameof(RegisterScannedCard), $"New card registered: {normUid} by playerId={playerId} (version={_cardVersion})");
+#endif
+            return new CardRegisterResult { Success = true, Message = "Carta registrata", CardId = normUid };
+        }
     }
 
     public bool AddCard(string name, string id, int team)
@@ -1062,6 +1249,13 @@ public class BombDefuseResult
 {
     public bool Success { get; set; }
     public string Reason { get; set; } = "";
+}
+
+public class CardRegisterResult
+{
+    public bool Success { get; set; }
+    public string Message { get; set; } = "";
+    public string CardId { get; set; } = "";
 }
 
 public class FlagScanResult

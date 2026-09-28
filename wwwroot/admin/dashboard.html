@@ -1,11 +1,17 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Calvarina — Dashboard Admin</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
             font-family: 'Segoe UI', system-ui, sans-serif;
             background: #0f172a;
@@ -24,34 +30,49 @@
             justify-content: center;
             align-items: center;
         }
-        .password-gate.active { display: flex; }
+
+        .password-gate.active {
+            display: flex;
+        }
+
         .gate-box {
-            background: rgba(30,41,59,0.9);
-            border: 1px solid rgba(148,163,184,0.15);
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.15);
             border-radius: 16px;
             padding: 2rem;
             width: 100%;
             max-width: 380px;
             text-align: center;
         }
+
         .gate-box h2 {
             font-size: 1.3rem;
             color: #ffb08a;
             margin-bottom: 0.3rem;
         }
-        .gate-box p { font-size: 0.82rem; color: #94a3b8; margin-bottom: 1.2rem; }
+
+        .gate-box p {
+            font-size: 0.82rem;
+            color: #94a3b8;
+            margin-bottom: 1.2rem;
+        }
+
         .gate-box input[type="password"] {
             width: 100%;
             padding: 0.7rem 1rem;
             border-radius: 10px;
-            border: 1px solid rgba(148,163,184,0.25);
-            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(255, 255, 255, 0.05);
             color: #e2e8f0;
             font-size: 0.95rem;
             outline: none;
             margin-bottom: 1rem;
         }
-        .gate-box input[type="password"]:focus { border-color: #ffb08a; }
+
+        .gate-box input[type="password"]:focus {
+            border-color: #ffb08a;
+        }
+
         .gate-error {
             color: #fca5a5;
             font-size: 0.8rem;
@@ -69,6 +90,7 @@
             flex-wrap: wrap;
             gap: 0.5rem;
         }
+
         h1 {
             font-size: 1.6rem;
             font-weight: 800;
@@ -76,19 +98,27 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-        .nav-links { display: flex; gap: 0.5rem; }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+        }
+
         .nav-links a {
             padding: 0.4rem 0.9rem;
             border-radius: 8px;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(148,163,184,0.2);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(148, 163, 184, 0.2);
             color: #93c5fd;
             text-decoration: none;
             font-size: 0.82rem;
             font-weight: 600;
             transition: background 0.2s;
         }
-        .nav-links a:hover { background: rgba(255,255,255,0.1); }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
 
         /* ── Status Bar ── */
         .status-bar {
@@ -99,6 +129,7 @@
             gap: 0.8rem;
             flex-wrap: wrap;
         }
+
         .status-pill {
             padding: 0.35rem 1rem;
             border-radius: 20px;
@@ -107,13 +138,48 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        .pill-lobby { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
-        .pill-preparing { background: rgba(234,179,8,0.2); color: #fde047; border: 1px solid rgba(234,179,8,0.3); }
-        .pill-countdown { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
-        .pill-in_game { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
-        .pill-paused { background: rgba(234,179,8,0.2); color: #fde047; border: 1px solid rgba(234,179,8,0.3); }
-        .pill-results { background: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.3); }
-        .pill-mode { background: rgba(242,105,70,0.15); color: #ffb08a; border: 1px solid rgba(242,105,70,0.3); }
+
+        .pill-lobby {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .pill-preparing {
+            background: rgba(234, 179, 8, 0.2);
+            color: #fde047;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+        }
+
+        .pill-countdown {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .pill-in_game {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .pill-paused {
+            background: rgba(234, 179, 8, 0.2);
+            color: #fde047;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+        }
+
+        .pill-results {
+            background: rgba(168, 85, 247, 0.2);
+            color: #d8b4fe;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .pill-mode {
+            background: rgba(242, 105, 70, 0.15);
+            color: #ffb08a;
+            border: 1px solid rgba(242, 105, 70, 0.3);
+        }
 
         /* ── Grid ── */
         .grid {
@@ -123,16 +189,25 @@
             grid-template-columns: 1fr 1fr;
             gap: 1rem;
         }
-        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
 
         /* ── Cards ── */
         .card {
-            background: rgba(30,41,59,0.7);
-            border: 1px solid rgba(148,163,184,0.15);
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.15);
             border-radius: 16px;
             padding: 1.25rem;
         }
-        .card.span-full { grid-column: 1 / -1; }
+
+        .card.span-full {
+            grid-column: 1 / -1;
+        }
+
         .card h2 {
             font-size: 0.82rem;
             color: #ffb08a;
@@ -150,19 +225,32 @@
             color: #fff;
             margin: 0.3rem 0;
         }
-        .timer-big.low { color: #f87171; }
+
+        .timer-big.low {
+            color: #f87171;
+        }
 
         /* ── Info Rows ── */
         .info-row {
             display: flex;
             justify-content: space-between;
             padding: 0.45rem 0;
-            border-bottom: 1px solid rgba(148,163,184,0.1);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
             font-size: 0.88rem;
         }
-        .info-row:last-child { border-bottom: none; }
-        .info-row label { color: #94a3b8; }
-        .info-row span { font-weight: 600; color: #e2e8f0; }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-row label {
+            color: #94a3b8;
+        }
+
+        .info-row span {
+            font-weight: 600;
+            color: #e2e8f0;
+        }
 
         /* ── Controls ── */
         .ctrl-grid {
@@ -171,6 +259,7 @@
             gap: 0.5rem;
             margin-top: 0.8rem;
         }
+
         .btn {
             padding: 0.6rem;
             border: none;
@@ -181,14 +270,47 @@
             transition: transform 0.12s, opacity 0.2s;
             font-family: inherit;
         }
-        .btn:hover { transform: translateY(-1px); }
-        .btn:active { transform: translateY(0); }
-        .btn:disabled { opacity: 0.4; cursor: default; transform: none; }
-        .btn-start { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
-        .btn-cancel { background: rgba(255,255,255,0.08); color: #94a3b8; border: 1px solid rgba(148,163,184,0.2); }
-        .btn-pause { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
-        .btn-resume { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
-        .btn-end { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+            transform: none;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+        }
+
+        .btn-resume {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+        }
+
+        .btn-end {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: #fff;
+        }
+
         .btn-stop {
             grid-column: 1 / -1;
             background: linear-gradient(135deg, #ef4444, #b91c1c);
@@ -196,6 +318,7 @@
             padding: 0.7rem;
             letter-spacing: 0.3px;
         }
+
         .btn-results-ok {
             grid-column: 1 / -1;
             background: linear-gradient(135deg, #10b981, #059669);
@@ -203,7 +326,10 @@
         }
 
         /* ── Form Elements ── */
-        .form-group { margin-bottom: 0.7rem; }
+        .form-group {
+            margin-bottom: 0.7rem;
+        }
+
         .form-group label {
             display: block;
             font-size: 0.78rem;
@@ -211,27 +337,37 @@
             margin-bottom: 0.25rem;
             font-weight: 600;
         }
+
         .form-group select,
         .form-group input[type="number"],
         .form-group input[type="text"] {
             width: 100%;
             padding: 0.5rem 0.7rem;
             border-radius: 8px;
-            border: 1px solid rgba(148,163,184,0.25);
-            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(255, 255, 255, 0.05);
             color: #e2e8f0;
             font-size: 0.88rem;
             font-family: inherit;
             outline: none;
         }
+
         .form-group select:focus,
-        .form-group input:focus { border-color: #ffb08a; }
-        .form-group select option { background: #1e293b; color: #e2e8f0; }
+        .form-group input:focus {
+            border-color: #ffb08a;
+        }
+
+        .form-group select option {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 0.6rem;
         }
+
         .check-row {
             display: flex;
             align-items: center;
@@ -239,19 +375,26 @@
             padding: 0.4rem 0;
             font-size: 0.85rem;
         }
+
         .check-row input[type="checkbox"] {
             width: 16px;
             height: 16px;
             accent-color: #ffb08a;
             cursor: pointer;
         }
-        .check-row label { cursor: pointer; margin: 0; font-size: 0.85rem; }
+
+        .check-row label {
+            cursor: pointer;
+            margin: 0;
+            font-size: 0.85rem;
+        }
 
         .section-divider {
             border: none;
-            border-top: 1px solid rgba(148,163,184,0.15);
+            border-top: 1px solid rgba(148, 163, 184, 0.15);
             margin: 0.8rem 0;
         }
+
         .section-label {
             font-size: 0.75rem;
             color: #ffb08a;
@@ -272,25 +415,69 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(148,163,184,0.1);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(148, 163, 184, 0.1);
             border-radius: 10px;
             padding: 0.5rem 0.7rem;
             margin-bottom: 0.4rem;
         }
-        .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-        .dot.t1 { background: #ef4444; } .dot.t2 { background: #3b82f6; }
-        .dot.t3 { background: #eab308; } .dot.t4 { background: #a855f7; }
-        .dot.online { background: #10b981; }
-        .player .name { flex: 1; font-weight: 600; font-size: 0.88rem; }
-        .player .team-label { font-size: 0.73rem; color: #94a3b8; }
-        .badge { font-size: 0.6rem; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
-        .badge.ready { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot.t1 {
+            background: #ef4444;
+        }
+
+        .dot.t2 {
+            background: #3b82f6;
+        }
+
+        .dot.t3 {
+            background: #eab308;
+        }
+
+        .dot.t4 {
+            background: #a855f7;
+        }
+
+        .dot.online {
+            background: #10b981;
+        }
+
+        .player .name {
+            flex: 1;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .player .team-label {
+            font-size: 0.73rem;
+            color: #94a3b8;
+        }
+
+        .badge {
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+
+        .badge.ready {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
         .btn-kick {
             padding: 0.25rem 0.55rem;
             border-radius: 6px;
-            border: 1px solid rgba(239,68,68,0.3);
-            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.1);
             color: #fca5a5;
             font-size: 0.72rem;
             font-weight: 700;
@@ -298,67 +485,117 @@
             font-family: inherit;
             transition: background 0.2s;
         }
-        .btn-kick:hover { background: rgba(239,68,68,0.25); }
+
+        .btn-kick:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-pull-cards {
+            padding: 0.25rem 0.55rem;
+            border-radius: 6px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            background: rgba(59, 130, 246, 0.1);
+            color: #93c5fd;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        .btn-pull-cards:hover {
+            background: rgba(59, 130, 246, 0.25);
+        }
 
         /* ── Cards Management ── */
         .card-entry {
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(148,163,184,0.1);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(148, 163, 184, 0.1);
             border-radius: 10px;
             padding: 0.5rem 0.7rem;
             margin-bottom: 0.4rem;
         }
-        .card-entry .card-info { flex: 1; min-width: 0; }
-        .card-entry .card-name { font-weight: 600; font-size: 0.85rem; }
-        .card-entry .card-uid { font-size: 0.72rem; color: #94a3b8; font-family: monospace; }
+
+        .card-entry .card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .card-entry .card-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .card-entry .card-uid {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            font-family: monospace;
+        }
+
         .card-entry select {
             padding: 0.25rem 0.4rem;
             border-radius: 6px;
-            border: 1px solid rgba(148,163,184,0.25);
-            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(255, 255, 255, 0.05);
             color: #e2e8f0;
             font-size: 0.78rem;
             font-family: inherit;
             outline: none;
         }
+
         .btn-remove-card {
             padding: 0.25rem 0.5rem;
             border-radius: 6px;
-            border: 1px solid rgba(239,68,68,0.3);
-            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.1);
             color: #fca5a5;
             font-size: 0.75rem;
             font-weight: 700;
             cursor: pointer;
             font-family: inherit;
         }
-        .btn-remove-card:hover { background: rgba(239,68,68,0.25); }
+
+        .btn-remove-card:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
         .add-card-form {
             display: grid;
             grid-template-columns: 1fr 1fr auto auto;
             gap: 0.4rem;
             margin-bottom: 0.8rem;
         }
+
         @media (max-width: 600px) {
-            .add-card-form { grid-template-columns: 1fr 1fr; }
-            .add-card-form .btn { grid-column: 1 / -1; }
+            .add-card-form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .add-card-form .btn {
+                grid-column: 1 / -1;
+            }
         }
+
         .add-card-form input,
         .add-card-form select {
             padding: 0.5rem 0.6rem;
             border-radius: 8px;
-            border: 1px solid rgba(148,163,184,0.25);
-            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(255, 255, 255, 0.05);
             color: #e2e8f0;
             font-size: 0.85rem;
             font-family: inherit;
             outline: none;
         }
+
         .add-card-form input:focus,
-        .add-card-form select:focus { border-color: #ffb08a; }
+        .add-card-form select:focus {
+            border-color: #ffb08a;
+        }
+
         .btn-add-card {
             padding: 0.5rem 0.8rem;
             border-radius: 8px;
@@ -370,12 +607,13 @@
             cursor: pointer;
             font-family: inherit;
         }
+
         .btn-clear-cards {
             width: 100%;
             padding: 0.5rem;
             border-radius: 8px;
-            border: 1px solid rgba(239,68,68,0.3);
-            background: rgba(239,68,68,0.08);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.08);
             color: #fca5a5;
             font-weight: 700;
             font-size: 0.82rem;
@@ -383,7 +621,10 @@
             font-family: inherit;
             margin-top: 0.5rem;
         }
-        .btn-clear-cards:hover { background: rgba(239,68,68,0.2); }
+
+        .btn-clear-cards:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
 
         /* ── Results / History ── */
         .result-team {
@@ -391,34 +632,78 @@
             align-items: center;
             gap: 0.5rem;
             padding: 0.45rem 0;
-            border-bottom: 1px solid rgba(148,163,184,0.1);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
             font-size: 0.88rem;
         }
-        .result-team:last-child { border-bottom: none; }
-        .result-team .r-label { flex: 1; font-weight: 600; }
-        .result-team .r-value { font-weight: 700; }
-        .result-team .r-value.win { color: #6ee7b7; }
-        .result-team .r-value.lose { color: #fca5a5; }
-        .result-team .r-value.draw { color: #fde047; }
+
+        .result-team:last-child {
+            border-bottom: none;
+        }
+
+        .result-team .r-label {
+            flex: 1;
+            font-weight: 600;
+        }
+
+        .result-team .r-value {
+            font-weight: 700;
+        }
+
+        .result-team .r-value.win {
+            color: #6ee7b7;
+        }
+
+        .result-team .r-value.lose {
+            color: #fca5a5;
+        }
+
+        .result-team .r-value.draw {
+            color: #fde047;
+        }
 
         .history-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 0.5rem 0;
-            border-bottom: 1px solid rgba(148,163,184,0.1);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
             font-size: 0.82rem;
         }
-        .history-item:last-child { border-bottom: none; }
-        .history-mode { color: #ffb08a; font-weight: 600; }
-        .history-date { color: #94a3b8; }
-        .history-result { font-weight: 700; }
-        .history-result.valid { color: #6ee7b7; }
-        .history-result.invalid { color: #fca5a5; }
 
-        .empty { text-align: center; color: #64748b; font-size: 0.82rem; padding: 1.2rem; }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-mode {
+            color: #ffb08a;
+            font-weight: 600;
+        }
+
+        .history-date {
+            color: #94a3b8;
+        }
+
+        .history-result {
+            font-weight: 700;
+        }
+
+        .history-result.valid {
+            color: #6ee7b7;
+        }
+
+        .history-result.invalid {
+            color: #fca5a5;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.82rem;
+            padding: 1.2rem;
+        }
     </style>
 </head>
+
 <body>
 
     <!-- ═══ PASSWORD GATE ═══ -->
@@ -428,7 +713,8 @@
             <p id="gate-desc">Inserisci la password per accedere alla dashboard.</p>
             <!-- Set password form (no password configured yet) -->
             <div id="gate-set-form" style="display:none;">
-                <p style="color:#94a3b8;font-size:0.82rem;margin-bottom:1rem;">Nessuna password impostata. Creane una ora.</p>
+                <p style="color:#94a3b8;font-size:0.82rem;margin-bottom:1rem;">Nessuna password impostata. Creane una
+                    ora.</p>
                 <input type="password" id="gate-password-new" placeholder="Nuova password..." />
                 <input type="password" id="gate-password-confirm" placeholder="Conferma password..." />
                 <div id="gate-error" class="gate-error"></div>
@@ -472,12 +758,17 @@
                 <div class="info-row"><label>Tempo</label><span id="info-time">10 min</span></div>
                 <div class="ctrl-grid">
                     <button class="btn btn-start" id="btn-start" onclick="adminStart()">Avvia</button>
-                    <button class="btn btn-cancel" id="btn-cancel" onclick="adminCancel()" style="display:none;">Annulla</button>
-                    <button class="btn btn-pause" id="btn-pause" onclick="adminPause()" style="display:none;">Pausa</button>
-                    <button class="btn btn-resume" id="btn-resume" onclick="adminResume()" style="display:none;">Riprendi</button>
+                    <button class="btn btn-cancel" id="btn-cancel" onclick="adminCancel()"
+                        style="display:none;">Annulla</button>
+                    <button class="btn btn-pause" id="btn-pause" onclick="adminPause()"
+                        style="display:none;">Pausa</button>
+                    <button class="btn btn-resume" id="btn-resume" onclick="adminResume()"
+                        style="display:none;">Riprendi</button>
                     <button class="btn btn-end" id="btn-end" onclick="adminEnd()" style="display:none;">Fine</button>
-                    <button class="btn btn-results-ok" id="btn-results-ok" onclick="adminResultsOk()" style="display:none;">Conferma Risultati</button>
-                    <button class="btn btn-stop" id="btn-stop" onclick="adminStop()" style="display:none;">Stop di Emergenza</button>
+                    <button class="btn btn-results-ok" id="btn-results-ok" onclick="adminResultsOk()"
+                        style="display:none;">Conferma Risultati</button>
+                    <button class="btn btn-stop" id="btn-stop" onclick="adminStop()" style="display:none;">Stop di
+                        Emergenza</button>
                 </div>
             </div>
 
@@ -545,7 +836,8 @@
 
                     <div class="check-row" id="flag-end-on-all-group" style="display:none;">
                         <input type="checkbox" id="flag-end-on-all" />
-                        <label for="flag-end-on-all" id="flag-end-on-all-label">Termina quando tutte le bandiere sono state prese</label>
+                        <label for="flag-end-on-all" id="flag-end-on-all-label">Termina quando tutte le bandiere sono
+                            state prese</label>
                     </div>
 
                     <div class="form-group" id="code-input-group" style="display:none;">
@@ -572,7 +864,9 @@
             <!-- ── Card 3: Players ── -->
             <div class="card">
                 <h2>Giocatori</h2>
-                <div id="players-list"><div class="empty">Nessun giocatore.</div></div>
+                <div id="players-list">
+                    <div class="empty">Nessun giocatore.</div>
+                </div>
             </div>
 
             <!-- ── Card 4: NFC Cards ── -->
@@ -589,15 +883,25 @@
                     </select>
                     <button class="btn-add-card" onclick="addCard()">Aggiungi</button>
                 </div>
-                <div id="cards-list"><div class="empty">Nessuna carta registrata.</div></div>
-                <button class="btn-clear-cards" onclick="clearCards()">Cancella Tutte le Carte</button>
+                <div id="cards-list">
+                    <div class="empty">Nessuna carta registrata.</div>
+                </div>
+                <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+                    <button class="btn-push-cards" onclick="pushCards()" style="flex:1;background:#3b82f6;">Invia Carte
+                        ai Telefoni</button>
+                    <button class="btn-clear-cards" onclick="clearCards()" style="flex:1;">Cancella Tutte</button>
+                    <button class="btn-debug-cards" onclick="debugCards()" style="flex:1;background:#6b7280;">Debug
+                        Carte</button>
+                </div>
             </div>
 
             <!-- ── Card 5: Results & History ── -->
             <div class="card span-full">
                 <h2>Risultati e Cronologia</h2>
                 <div id="current-results" style="display:none;"></div>
-                <div id="game-history"><div class="empty">Nessuna partita registrata.</div></div>
+                <div id="game-history">
+                    <div class="empty">Nessuna partita registrata.</div>
+                </div>
             </div>
 
         </div>
@@ -605,11 +909,11 @@
 
     <script>
         const $ = id => document.getElementById(id);
-        const TEAM_NAMES = {1:'Rossa',2:'Blu',3:'Gialla',4:'Viola'};
-        const TEAM_CLASS = {1:'t1',2:'t2',3:'t3',4:'t4'};
-        const STATUS_LABELS = {lobby:'LOBBY',preparing:'IN ATTESA',countdown:'COUNTDOWN',in_game:'IN GIOCO',paused:'IN PAUSA',results:'RISULTATI'};
-        const STATUS_PILLS = {lobby:'pill-lobby',preparing:'pill-preparing',countdown:'pill-countdown',in_game:'pill-in_game',paused:'pill-paused',results:'pill-results'};
-        const MODE_NAMES = {deathmatch:'Deathmatch',catturabandiera:'Cattura Bandiera',bomb:'Bomba',dominio:'Dominio'};
+        const TEAM_NAMES = { 1: 'Rossa', 2: 'Blu', 3: 'Gialla', 4: 'Viola' };
+        const TEAM_CLASS = { 1: 't1', 2: 't2', 3: 't3', 4: 't4' };
+        const STATUS_LABELS = { lobby: 'LOBBY', preparing: 'IN ATTESA', countdown: 'COUNTDOWN', in_game: 'IN GIOCO', paused: 'IN PAUSA', results: 'RISULTATI' };
+        const STATUS_PILLS = { lobby: 'pill-lobby', preparing: 'pill-preparing', countdown: 'pill-countdown', in_game: 'pill-in_game', paused: 'pill-paused', results: 'pill-results' };
+        const MODE_NAMES = { deathmatch: 'Deathmatch', catturabandiera: 'Cattura Bandiera', bomb: 'Bomba', dominio: 'Dominio' };
 
         let authenticated = false;
         let settingsLoaded = false;
@@ -633,7 +937,7 @@
             try {
                 const r = await fetch('/api/admin/password/set', {
                     method: 'POST',
-                    headers: {'Content-Type':'application/json'},
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ current_password: '', new_password: hash })
                 });
                 const data = await r.json();
@@ -659,7 +963,7 @@
             try {
                 const r = await fetch('/api/admin/password/validate', {
                     method: 'POST',
-                    headers: {'Content-Type':'application/json'},
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ password: hash })
                 });
                 const data = await r.json();
@@ -714,8 +1018,8 @@
         function formatDate(iso) {
             if (!iso) return '—';
             const d = new Date(iso);
-            return d.toLocaleDateString('it-IT', { day:'2-digit', month:'2-digit', year:'2-digit' })
-                   + ' ' + d.toLocaleTimeString('it-IT', { hour:'2-digit', minute:'2-digit' });
+            return d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit' })
+                + ' ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
         }
 
         // ── Apply server settings to form (only on initial load) ──
@@ -815,7 +1119,7 @@
 
             // Disable settings during game
             const locked = s !== 'lobby';
-            ['mode','max-players','time-minutes','teams','joinable','require-ready','remote-pause'].forEach(id => {
+            ['mode', 'max-players', 'time-minutes', 'teams', 'joinable', 'require-ready', 'remote-pause'].forEach(id => {
                 $(id).disabled = locked;
             });
         }
@@ -836,8 +1140,32 @@
                     ${p.connected ? '<span class="dot online" title="Connesso"></span>' : '<span class="dot" style="background:#ef4444;opacity:.5" title="Disconnesso"></span>'}
                     ${p.ready ? '<span class="badge ready">PRONTO</span>' : ''}
                     <button class="btn-kick" onclick="kickPlayer(${p.id})">Espelli</button>
+                    <button class="btn-pull-cards" onclick="pullPlayerCards(${p.id}, '${esc(p.name)}')">Preleva Carte</button>
                 </div>
             `).join('');
+        }
+
+        async function pullPlayerCards(playerId, playerName) {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = 'Caricamento...';
+            btn.disabled = true;
+
+            try {
+                const r = await api('/api/admin/cards/player/' + playerId);
+                if (r?.cards && r.cards.length > 0) {
+                    let msg = `${playerName}: ${r.cards.length} carta(e) scansionate:\n`;
+                    r.cards.forEach(c => msg += `- ${c.name} (${c.id})\n`);
+                    showMsg(msg, true);
+                } else {
+                    showMsg(`${playerName} non ha scansionato nessuna carta.`, false);
+                }       
+            } catch {
+                showMsg('Errore recupero carte', false);
+            }
+
+            btn.textContent = originalText;
+            btn.disabled = false;
         }
 
         // ── Render Cards ──
@@ -857,10 +1185,10 @@
                         <div class="card-uid">${esc(c.id)}</div>
                     </div>
                     <select onchange="updateCardTeam('${esc(c.id)}', this.value)">
-                        <option value="1" ${c.team===1?'selected':''}>Rossa</option>
-                        <option value="2" ${c.team===2?'selected':''}>Blu</option>
-                        <option value="3" ${c.team===3?'selected':''}>Gialla</option>
-                        <option value="4" ${c.team===4?'selected':''}>Viola</option>
+                        <option value="1" ${c.team === 1 ? 'selected' : ''}>Rossa</option>
+                        <option value="2" ${c.team === 2 ? 'selected' : ''}>Blu</option>
+                        <option value="3" ${c.team === 3 ? 'selected' : ''}>Gialla</option>
+                        <option value="4" ${c.team === 4 ? 'selected' : ''}>Viola</option>
                     </select>
                     <button class="btn-remove-card" onclick="removeCard('${esc(c.id)}')">Rimuovi</button>
                 </div>
@@ -1098,6 +1426,58 @@
             await api('/api/admin/cards/clear', 'POST');
         }
 
+        async function pushCards() {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = 'Invio in corso...';
+            btn.disabled = true;
+
+            const r = await api('/api/admin/cards/push', 'POST');
+            if (r?.success) {
+                showMsg('Carte inviate a tutti i telefoni! Versione: ' + r.version, true);
+            } else {
+                showMsg('Errore invio carte', false);
+            }
+
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+
+        async function debugCards() {
+            const r = await api('/api/admin/cards/debug');
+            if (r?.cards) {
+                let msg = `TOTALE CARTE: ${r.cards.length}\n`;
+                r.cards.forEach(c => {
+                    const byPlayer = c.scannedByPlayerId || c.ScannedByPlayerId || 0;
+                    msg += `- ${c.name} (${c.id}) Team:${c.team} ByPlayer:${byPlayer}\n`;
+                });
+                if (r.players) {
+                    msg += `\nGIOCATORI CONNESSI:\n`;
+                    r.players.forEach(p => msg += `- ID:${p.id} ${p.name} Team:${p.team} Ready:${p.ready}\n`);
+                }
+                alert(msg);
+            } else {
+                alert('Nessuna carta o errore');
+            }
+        }
+
+        function showMsg(msg, ok) {
+            const existing = document.querySelector('.push-feedback');
+            if (existing) existing.remove();
+
+            const div = document.createElement('div');
+            div.className = 'push-feedback ' + (ok ? 'ok' : 'err');
+            div.textContent = msg;
+            div.style.cssText = 'position:fixed;bottom:20px;right:20px;padding:1rem 1.5rem;border-radius:10px;font-weight:600;z-index:1000;animation:slideIn 0.3s;' +
+                (ok ? 'background:rgba(34,197,94,0.9);color:#fff;border:1px solid #22c55e;' : 'background:rgba(239,68,68,0.9);color:#fff;border:1px solid #ef4444;');
+            document.body.appendChild(div);
+
+            setTimeout(() => {
+                div.style.animation = 'slideIn 0.3s reverse';
+                setTimeout(() => div.remove(), 300);
+            }, 3000);
+        }
+
         // ── Utility ──
 
         function esc(s) {
@@ -1117,7 +1497,7 @@
                 try {
                     const r = await fetch('/api/admin/password/validate', {
                         method: 'POST',
-                        headers: {'Content-Type':'application/json'},
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ password: savedHash })
                     });
                     const data = await r.json();
@@ -1129,7 +1509,7 @@
                         refreshAll();
                         return;
                     }
-                } catch {}
+                } catch { }
             }
 
             // Not authenticated: check if password is set
@@ -1154,4 +1534,5 @@
         setInterval(refreshAll, 2000);
     </script>
 </body>
+
 </html>
