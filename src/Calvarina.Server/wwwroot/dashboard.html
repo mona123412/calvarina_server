@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calvarina — Dashboard</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <h1>DASHBOARD</h1>
+            <span id="phase-pill" class="pill">—</span>
+        </div>
+        <nav class="topbar-nav">
+            <a class="btn btn-ghost" href="index.html">Lobby</a>
+            <a class="btn btn-ghost" href="settings.html">Impostazioni</a>
+        </nav>
+    </header>
+
+    <main class="grid">
+        <!-- ── Controllo partita ── -->
+        <section class="card">
+            <h2>Partita</h2>
+            <div class="game-status">
+                <div id="game-summary" class="muted">—</div>
+                <div id="game-clock" class="game-clock">--:--</div>
+            </div>
+            <div class="row" style="margin-top:0.8rem">
+                <button id="btn-start" class="btn btn-success">Avvia partita</button>
+                <button id="btn-cancel-countdown" class="btn btn-warning hidden">Ferma conto alla rovescia</button>
+                <button id="btn-end" class="btn btn-primary hidden">Termina partita</button>
+                <button id="btn-lobby" class="btn btn-ghost hidden">Torna alla lobby</button>
+                <button id="btn-emergency" class="btn btn-danger hidden">Arresto di emergenza</button>
+            </div>
+            <div id="secrets" class="secrets hidden"></div>
+            <div id="results" class="hidden"></div>
+        </section>
+
+        <!-- ── Squadre ── -->
+        <section class="card">
+            <h2>Squadre</h2>
+            <div id="teams-list" class="list"></div>
+            <form id="team-add" class="row team-add">
+                <input type="color" id="team-add-color" value="#22c55e" title="Colore" />
+                <input type="text" id="team-add-name" placeholder="Nome nuova squadra" maxlength="24" />
+                <button class="btn btn-primary" type="submit">Aggiungi</button>
+            </form>
+            <p class="muted" style="margin-top:0.6rem">Da 2 squadre in su. Nome e colore devono essere sempre diversi.</p>
+        </section>
+
+        <!-- ── Modalità ── -->
+        <section class="card" id="mode-card">
+            <h2>Modalità di gioco</h2>
+            <form id="mode-form" autocomplete="off">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mode">Tipo di partita</label>
+                        <select id="mode">
+                            <option value="Deathmatch">Deathmatch</option>
+                            <option value="CaptureFlag">Cattura bandiera</option>
+                            <option value="Domination">Dominio</option>
+                            <option value="Bomb">Bomba</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="duration">Durata (minuti)</label>
+                        <input type="number" id="duration" min="1" max="600" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="countdown">Conto alla rovescia prima dell'inizio (secondi)</label>
+                    <input type="number" id="countdown" min="3" max="30" />
+                </div>
+
+                <!-- Cattura bandiera -->
+                <div id="opt-flag" class="mode-options hidden">
+                    <hr class="divider" />
+                    <div class="section-label">Cattura bandiera</div>
+                    <div class="check-row"><input type="checkbox" id="flag-use-nfc" /><label for="flag-use-nfc">Usa le carte NFC (altrimenti codici numerici casuali)</label></div>
+                    <div class="section-label" style="margin-top:0.8rem">Tipo di bandiera</div>
+                    <div class="check-row"><input type="radio" name="flag-type" id="flag-type-static" value="Static" /><label for="flag-type-static">Statica — ogni squadra ha la sua, una bandiera rubata non si riprende</label></div>
+                    <div class="check-row" id="row-flag-dynamic"><input type="radio" name="flag-type" id="flag-type-dynamic" value="Dynamic" /><label for="flag-type-dynamic">Dinamica — le bandiere si rubano all'infinito (solo con NFC)</label></div>
+                    <div class="check-row"><input type="radio" name="flag-type" id="flag-type-scattered" value="Scattered" /><label for="flag-type-scattered">Sparsa — bandiere neutre nascoste per la mappa</label></div>
+
+                    <div id="row-flag-stop" class="check-row indent"><input type="checkbox" id="flag-stop" /><label for="flag-stop">Ferma la partita quando viene presa una bandiera (si torna al pre-game)</label></div>
+                    <div id="row-flag-reset" class="check-row indent"><input type="checkbox" id="flag-reset" /><label for="flag-reset">Alla ripartenza le bandiere già prese tornano valide (altrimenti con l'ultima bandiera la partita finisce)</label></div>
+                    <div id="row-flag-end-all" class="check-row indent"><input type="checkbox" id="flag-end-all" /><label for="flag-end-all" id="flag-end-all-label">Termina quando tutte le bandiere sono state prese</label></div>
+
+                    <div id="row-flag-codes" class="form-row" style="margin-top:0.6rem">
+                        <div class="form-group" id="group-flag-count">
+                            <label for="flag-count">Numero di bandiere (codici)</label>
+                            <input type="number" id="flag-count" min="1" max="50" />
+                        </div>
+                        <div class="form-group">
+                            <label for="flag-digits">Cifre dei codici</label>
+                            <select id="flag-digits"><option value="3">3 cifre</option><option value="4">4 cifre</option></select>
+                        </div>
+                    </div>
+                    <p class="muted" id="flag-nfc-hint">Con NFC: statica/dinamica usano le carte assegnate a una squadra, la sparsa usa le carte neutre (senza squadra).</p>
+                </div>
+
+                <!-- Dominio -->
+                <div id="opt-domination" class="mode-options hidden">
+                    <hr class="divider" />
+                    <div class="section-label">Dominio</div>
+                    <div class="check-row"><input type="radio" name="dom-scoring" id="dom-linear" value="Linear" /><label for="dom-linear">Lineare — vince chi tiene il punto per più secondi</label></div>
+                    <div class="check-row"><input type="radio" name="dom-scoring" id="dom-exp" value="Exponential" /><label for="dom-exp">Esponenziale — punti = secondi continui × 2^x</label></div>
+                    <div class="form-group indent-group" id="group-dom-step">
+                        <label for="dom-step">Ogni quanti secondi di possesso continuo la x aumenta di 1</label>
+                        <input type="number" id="dom-step" min="1" max="3600" />
+                    </div>
+                </div>
+
+                <!-- Bomba -->
+                <div id="opt-bomb" class="mode-options hidden">
+                    <hr class="divider" />
+                    <div class="section-label">Bomba</div>
+                    <div class="form-group">
+                        <label for="bomb-attacker">Squadra che innesca la bomba</label>
+                        <select id="bomb-attacker"></select>
+                    </div>
+                    <div class="check-row"><input type="checkbox" id="bomb-use-nfc" /><label for="bomb-use-nfc">Innesco con carta NFC (altrimenti con un codice segreto)</label></div>
+                    <div class="check-row"><input type="checkbox" id="bomb-end-on-arm" /><label for="bomb-end-on-arm">La partita finisce appena la bomba viene innescata</label></div>
+                    <div id="group-bomb-defend">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="bomb-fuse">Secondi prima dell'esplosione</label>
+                                <input type="number" id="bomb-fuse" min="5" max="3600" />
+                            </div>
+                            <div class="form-group">
+                                <label for="bomb-defuse">Disinnesco</label>
+                                <select id="bomb-defuse"></select>
+                            </div>
+                        </div>
+                        <div class="check-row"><input type="checkbox" id="bomb-show-timer" /><label for="bomb-show-timer">Mostra sui telefoni il tempo all'esplosione</label></div>
+                        <div class="form-group" id="group-bomb-hold">
+                            <label for="bomb-hold">Secondi da tenere premuto "disinnesca"</label>
+                            <input type="number" id="bomb-hold" min="1" max="120" />
+                        </div>
+                        <div class="form-group" id="group-bomb-level">
+                            <label for="bomb-level">Difficoltà del minigioco (1-20)</label>
+                            <input type="number" id="bomb-level" min="1" max="20" />
+                        </div>
+                        <div id="group-bomb-custom">
+                            <div class="form-group">
+                                <label for="bomb-custom-html">Gioco personalizzato — parte grafica (HTML)</label>
+                                <textarea id="bomb-custom-html" spellcheck="false" placeholder="&lt;div id=&quot;gioco&quot;&gt;...&lt;/div&gt;"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="bomb-custom-js">Gioco personalizzato — logica (JavaScript)</label>
+                                <textarea id="bomb-custom-js" spellcheck="false" placeholder="function calvarinaAvvia(contenitore) { ... calvarinaCompletato(); }"></textarea>
+                            </div>
+                            <details class="custom-help">
+                                <summary>Regole per il gioco personalizzato</summary>
+                                <p>Il gioco gira isolato in un riquadro della pagina game. Il programma ha bisogno solo di due cose:</p>
+                                <ul>
+                                    <li><code>function calvarinaAvvia(contenitore)</code> — la scrivi tu: viene chiamata quando il gioco deve iniziare. <code>contenitore</code> è l'elemento che contiene il tuo HTML.</li>
+                                    <li><code>calvarinaCompletato()</code> — esiste già: chiamala quando il gioco è stato risolto e la bomba viene disinnescata.</li>
+                                </ul>
+                                <p>Esempio: HTML <code>&lt;button id="b"&gt;Premi&lt;/button&gt;</code> — JavaScript <code>function calvarinaAvvia(c) { c.querySelector('#b').onclick = () =&gt; calvarinaCompletato(); }</code></p>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accesso pagine -->
+                <hr class="divider" />
+                <div class="section-label">Accesso pagine</div>
+                <div class="check-row"><input type="checkbox" id="open-lobby" /><label for="open-lobby">Apri la pagina di gioco dalla Lobby</label></div>
+                <div class="check-row"><input type="checkbox" id="open-dashboard" /><label for="open-dashboard">Apri la pagina di gioco dalla Dashboard</label></div>
+                <p class="muted">Dalla lobby la pagina di gioco si apre solo sul dispositivo del server o su un browser autorizzato (vedi "Console di gioco").</p>
+
+                <button class="btn btn-primary btn-block" type="submit" id="btn-save-settings" style="margin-top:0.8rem">Salva modalità</button>
+            </form>
+        </section>
+
+        <!-- ── Giocatori ── -->
+        <section class="card">
+            <h2>Dispositivi collegati</h2>
+            <div id="devices-list" class="list"></div>
+        </section>
+
+        <!-- ── Carte ── -->
+        <section class="card">
+            <h2>Carte accettate</h2>
+            <form id="card-add" class="stack">
+                <div class="row">
+                    <input type="text" id="card-uid" placeholder="Identificativo (UID)" style="flex:2" />
+                    <button type="button" id="btn-read-card" class="btn btn-ghost hidden">Leggi carta</button>
+                </div>
+                <div class="row">
+                    <input type="text" id="card-label" placeholder="Nome (es. Bandiera rossa 1)" style="flex:2" />
+                    <select id="card-team" style="flex:1"></select>
+                    <button class="btn btn-primary" type="submit">Aggiungi</button>
+                </div>
+            </form>
+            <div id="reader-status" class="muted" style="margin:0.5rem 0"></div>
+            <div id="cards-list" class="list"></div>
+            <div class="row" style="margin-top:0.8rem">
+                <button id="btn-push-cards" class="btn btn-success">Invia carte a tutti i telefoni</button>
+                <button id="btn-clear-cards" class="btn btn-ghost">Elimina tutte</button>
+            </div>
+        </section>
+
+        <!-- ── Console di gioco ── -->
+        <section class="card">
+            <h2>Console di gioco</h2>
+            <p class="muted" id="console-status">—</p>
+            <div class="row" style="margin-top:0.8rem">
+                <button id="btn-console-authorize" class="btn btn-primary">Autorizza questo browser</button>
+                <button id="btn-console-revoke" class="btn btn-ghost">Revoca tutti</button>
+            </div>
+        </section>
+
+        <!-- ── Storico e statistiche ── -->
+        <section class="card span-all">
+            <div class="row" style="justify-content:space-between">
+                <h2>Storico e statistiche</h2>
+                <button id="btn-refresh-history" class="btn btn-ghost btn-small">Aggiorna</button>
+            </div>
+            <div id="stats-kpis" class="kpis"></div>
+            <div class="charts">
+                <div class="chart-box"><h3>Vittorie per squadra</h3><canvas id="chart-wins" height="220"></canvas></div>
+                <div class="chart-box"><h3>Partite per modalità</h3><canvas id="chart-modes" height="220"></canvas></div>
+                <div class="chart-box"><h3>Partite negli ultimi 30 giorni</h3><canvas id="chart-days" height="220"></canvas></div>
+                <div class="chart-box"><h3>Durata media per modalità (min)</h3><canvas id="chart-duration" height="220"></canvas></div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Data</th><th>Modalità</th><th>Durata</th><th>Giocatori</th><th>Esito</th><th></th></tr></thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="js/dashboard/main.js"></script>
+</body>
+</html>

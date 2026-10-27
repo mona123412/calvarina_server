@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Motore di gioco puro: fasi della partita, timer, squadre, dispositivi, carte e regole
+    delle modalità. Non sa nulla di HTTP, WebSocket o database: per questo è facile da
+    modificare e da testare. Parla con il resto del mondo solo tramite eventi.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Calvarina.Domain</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Calvarina.Contracts\Calvarina.Contracts.csproj" />
+  </ItemGroup>
+</Project>

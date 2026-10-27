@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    Eseguibile dell'app-server (Windows, Linux, Raspberry Pi): compone i progetti e serve le pagine web.
+    Pubblicazione per Raspberry Pi 64 bit:  dotnet publish -c Release -r linux-arm64 (self-contained)
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Calvarina.Server</RootNamespace>
+    <AssemblyName>Calvarina.Server</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Calvarina.Server.Api\Calvarina.Server.Api.csproj" />
+  </ItemGroup>
+</Project>

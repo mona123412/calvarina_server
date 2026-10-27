@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Protocollo NFC puro (nessuna dipendenza da Android o PC/SC): APDU del "Tag Type 4"
+    usato per l'emulazione HCE e codifica/decodifica NDEF. Condiviso tra NfcKit (telefono)
+    e Calvarina.NfcReader (lettore USB del server), così leggono le carte allo stesso modo.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Calvarina.Nfc.Protocol</RootNamespace>
+  </PropertyGroup>
+</Project>

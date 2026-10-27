@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Calvarina — Gioco</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/game.css" />
+</head>
+<body>
+    <div id="denied" class="overlay hidden">
+        <div class="modal">
+            <h2>Accesso negato</h2>
+            <p>La pagina di gioco si apre solo automaticamente dalla lobby o dalla dashboard autorizzate, quando inizia una partita.</p>
+            <a class="btn btn-primary" href="index.html">Vai alla lobby</a>
+        </div>
+    </div>
+
+    <header class="game-header">
+        <div>
+            <div id="game-mode" class="game-mode">—</div>
+            <div id="game-phase" class="muted">—</div>
+        </div>
+        <div id="game-clock" class="game-clock">--:--</div>
+        <button id="btn-emergency" class="btn btn-danger">ARRESTO DI EMERGENZA</button>
+    </header>
+
+    <main id="views">
+        <!-- Pre-game -->
+        <section id="view-pregame" class="view hidden">
+            <h2>In attesa che tutti siano pronti</h2>
+            <div id="pregame-teams" class="ready-grid"></div>
+        </section>
+
+        <!-- Conto alla rovescia -->
+        <section id="view-countdown" class="view hidden center">
+            <div class="countdown-label">La partita inizia tra</div>
+            <div id="countdown-number" class="countdown-number">10</div>
+            <button id="btn-cancel-countdown" class="btn btn-warning big-button">FERMA</button>
+        </section>
+
+        <!-- Dominio -->
+        <section id="view-domination" class="view hidden">
+            <div id="domination-holder" class="domination-holder">Punto libero</div>
+            <div id="domination-buttons" class="domination-buttons"></div>
+        </section>
+
+        <!-- Bomba -->
+        <section id="view-bomb" class="view hidden center">
+            <div id="bomb-idle" class="hidden">
+                <div class="bomb-icon">💣</div>
+                <h2>Bomba non innescata</h2>
+                <p id="bomb-arm-hint" class="muted"></p>
+                <form id="bomb-keypad" class="keypad hidden" autocomplete="off">
+                    <input type="text" id="bomb-code" inputmode="numeric" maxlength="6" placeholder="Codice di innesco" />
+                    <button class="btn btn-danger" type="submit">INNESCA</button>
+                </form>
+            </div>
+            <div id="bomb-armed" class="hidden">
+                <div class="bomb-timer" id="bomb-timer">--:--</div>
+                <div id="bomb-hold-area" class="hidden">
+                    <button id="btn-defuse-hold" class="defuse-button">TIENI PREMUTO<br />PER DISINNESCARE</button>
+                    <div class="progress"><div id="defuse-progress" class="progress-bar"></div></div>
+                </div>
+                <div id="bomb-minigame" class="minigame hidden"></div>
+            </div>
+            <div id="bomb-final" class="bomb-final hidden"></div>
+        </section>
+
+        <!-- Altre modalità: tabellone -->
+        <section id="view-scoreboard" class="view hidden">
+            <div id="scoreboard" class="scoreboard"></div>
+        </section>
+    </main>
+
+    <script type="module" src="js/game/main.js"></script>
+</body>
+</html>

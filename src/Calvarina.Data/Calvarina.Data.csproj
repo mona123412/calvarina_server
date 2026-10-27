@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Persistenza su SQLite (EF Core): squadre, carte, impostazioni, credenziali e storico partite. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Calvarina.Data</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.13" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Calvarina.Contracts\Calvarina.Contracts.csproj" />
+    <ProjectReference Include="..\Calvarina.Domain\Calvarina.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Linguaggio comune tra app-server e app-telefono: DTO, enum e messaggi realtime.
+    Nessuna dipendenza esterna, così può essere referenziato da entrambe le soluzioni.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Calvarina.Contracts</RootNamespace>
+  </PropertyGroup>
+</Project>

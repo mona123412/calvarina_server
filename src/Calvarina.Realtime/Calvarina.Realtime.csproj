@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Canale WebSocket bidirezionale (nessuna libreria esterna): connessioni, invio ordinato,
+    broadcast e risposta immediata ai ping di sincronizzazione orologio. Non conosce le regole
+    di gioco: passa i messaggi a un IRealtimeMessageHandler.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Calvarina.Realtime</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Calvarina.Contracts\Calvarina.Contracts.csproj" />
+  </ItemGroup>
+</Project>

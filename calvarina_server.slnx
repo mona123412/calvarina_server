@@ -1,3 +1,15 @@
 <Solution>
-  <Project Path="calvarina_server.csproj" />
+  <Folder Name="/Condivisi/">
+    <Project Path="src/Calvarina.Contracts/Calvarina.Contracts.csproj" />
+    <Project Path="src/Calvarina.Nfc.Protocol/Calvarina.Nfc.Protocol.csproj" />
+  </Folder>
+  <Folder Name="/Server/">
+    <Project Path="src/Calvarina.Domain/Calvarina.Domain.csproj" />
+    <Project Path="src/Calvarina.Data/Calvarina.Data.csproj" />
+    <Project Path="src/Calvarina.Security/Calvarina.Security.csproj" />
+    <Project Path="src/Calvarina.Realtime/Calvarina.Realtime.csproj" />
+    <Project Path="src/Calvarina.NfcReader/Calvarina.NfcReader.csproj" />
+    <Project Path="src/Calvarina.Server.Api/Calvarina.Server.Api.csproj" />
+  </Folder>
+  <Project Path="src/Calvarina.Server/Calvarina.Server.csproj" />
 </Solution>

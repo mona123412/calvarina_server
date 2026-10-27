@@ -1,0 +1,8 @@
+<Project>
+  <!-- Impostazioni comuni a tutti i progetti della soluzione server (e ai progetti condivisi con l'app). -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

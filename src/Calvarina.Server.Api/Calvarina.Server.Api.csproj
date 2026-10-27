@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    API dell'app-server: endpoint HTTP per le pagine web, gestione dei messaggi WebSocket
+    dei telefoni, autenticazione admin e collegamento tra motore di gioco, database e realtime.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Calvarina.Server.Api</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Calvarina.Contracts\Calvarina.Contracts.csproj" />
+    <ProjectReference Include="..\Calvarina.Domain\Calvarina.Domain.csproj" />
+    <ProjectReference Include="..\Calvarina.Data\Calvarina.Data.csproj" />
+    <ProjectReference Include="..\Calvarina.Security\Calvarina.Security.csproj" />
+    <ProjectReference Include="..\Calvarina.Realtime\Calvarina.Realtime.csproj" />
+    <ProjectReference Include="..\Calvarina.NfcReader\Calvarina.NfcReader.csproj" />
+  </ItemGroup>
+</Project>

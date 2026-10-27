@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Database SQLite locale del server (partite, carte, password)
+**/data/*.db
+**/data/*.db-shm
+**/data/*.db-wal

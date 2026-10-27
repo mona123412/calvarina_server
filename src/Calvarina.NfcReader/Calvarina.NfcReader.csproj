@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Lettore NFC collegato via USB al dispositivo server (Windows, Linux, Raspberry Pi).
+    Usa PC/SC: su Windows è già presente, su Linux/Raspberry serve il servizio "pcscd".
+    Se non c'è nessun lettore il servizio lo segnala e il resto del programma funziona lo stesso.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Calvarina.NfcReader</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="PCSC" Version="7.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Calvarina.Nfc.Protocol\Calvarina.Nfc.Protocol.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,166 @@
+/* ══════════════════════════════════════════════
+   Calvarina — stile comune a tutte le pagine
+   ══════════════════════════════════════════════ */
+
+:root {
+    --bg: #0f172a;
+    --bg-elevated: rgba(30, 41, 59, 0.9);
+    --bg-input: rgba(15, 23, 42, 0.8);
+    --border: rgba(148, 163, 184, 0.15);
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent: #f26946;
+    --accent-soft: #ffb08a;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1rem;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 1.5rem; color: var(--accent-soft); letter-spacing: 0.04em; }
+h2 { font-size: 1.05rem; color: var(--accent-soft); margin-bottom: 0.9rem; }
+h3 { font-size: 0.95rem; margin-bottom: 0.5rem; }
+a { color: var(--accent-soft); }
+
+.hidden { display: none !important; }
+.muted { color: var(--text-muted); font-size: 0.85rem; }
+.mono { font-family: Consolas, 'Courier New', monospace; }
+
+/* ── Layout ── */
+.topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    flex-wrap: wrap; max-width: 1400px; margin: 0 auto 1.2rem;
+}
+.topbar-left { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.topbar-nav { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.grid {
+    display: grid; gap: 1rem; max-width: 1400px; margin: 0 auto;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    align-items: start;
+}
+.span-all { grid-column: 1 / -1; }
+
+.card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+}
+
+.row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.row.end { justify-content: flex-end; }
+.stack { display: flex; flex-direction: column; gap: 0.6rem; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+.section-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.6rem; }
+
+/* ── Pulsanti ── */
+.btn {
+    border: 1px solid transparent; border-radius: 10px; padding: 0.6rem 1rem;
+    font-weight: 600; font-size: 0.9rem; cursor: pointer; color: #fff;
+    background: #334155; transition: filter 0.15s, transform 0.05s; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+}
+.btn:hover { filter: brightness(1.15); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+.btn-primary { background: var(--accent); }
+.btn-success { background: var(--success); }
+.btn-danger { background: var(--danger); }
+.btn-warning { background: var(--warning); color: #111; }
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
+.btn-small { padding: 0.35rem 0.65rem; font-size: 0.8rem; border-radius: 8px; }
+.btn-block { width: 100%; }
+
+/* ── Form ── */
+label { font-size: 0.82rem; color: var(--text-muted); }
+input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%; background: var(--bg-input); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.7rem; font-size: 0.92rem;
+}
+textarea { font-family: Consolas, 'Courier New', monospace; min-height: 120px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type="color"] { width: 46px; height: 38px; border: none; background: none; cursor: pointer; }
+
+.form-group { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.8rem; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+/* Spunte: la grafica a "righe con casella" usata per le opzioni di gioco */
+.check-row {
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; margin-bottom: 0.45rem;
+    background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+}
+.check-row input[type="checkbox"], .check-row input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+.check-row label { color: var(--text); font-size: 0.9rem; cursor: pointer; flex: 1; }
+.check-row.indent { margin-left: 1.4rem; }
+
+/* ── Pillole di stato ── */
+.pill {
+    display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.7rem;
+    border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #334155; white-space: nowrap;
+}
+.pill-Lobby { background: #334155; }
+.pill-PreGame { background: #7c3aed; }
+.pill-Countdown { background: var(--warning); color: #111; }
+.pill-InGame { background: var(--success); }
+.pill-Results { background: var(--info); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.dot.on { background: var(--success); }
+.dot.off { background: var(--danger); }
+.swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
+
+/* ── Liste ── */
+.list { display: flex; flex-direction: column; gap: 0.45rem; }
+.list-item {
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem;
+    background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); border-radius: 10px;
+}
+.list-item .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.empty { color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 0.8rem; }
+
+/* ── Tabelle ── */
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--border); }
+th { color: var(--text-muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+
+/* ── Notifiche ── */
+#toast-host { position: fixed; bottom: 1rem; right: 1rem; display: flex; flex-direction: column; gap: 0.5rem; z-index: 2000; max-width: min(420px, calc(100vw - 2rem)); }
+.toast { padding: 0.75rem 1rem; border-radius: 10px; background: #1e293b; border-left: 4px solid var(--info); box-shadow: 0 6px 20px rgba(0,0,0,0.4); font-size: 0.9rem; animation: toast-in 0.2s ease-out; }
+.toast.Success { border-color: var(--success); }
+.toast.Warning { border-color: var(--warning); }
+.toast.Error { border-color: var(--danger); }
+@keyframes toast-in { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ── Finestra modale e porta della password ── */
+.overlay {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.92); z-index: 1500;
+    display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.modal { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.6rem; width: 100%; max-width: 420px; }
+.modal.wide { max-width: 760px; max-height: 90vh; overflow: auto; }
+.modal h2 { margin-bottom: 0.4rem; }
+.modal p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem; }
+.modal .error { color: var(--danger); font-size: 0.85rem; min-height: 1.2em; margin-top: 0.4rem; }
+
+.connection-banner {
+    position: fixed; top: 0; left: 0; right: 0; background: var(--danger); color: #fff; text-align: center;
+    padding: 0.35rem; font-size: 0.85rem; z-index: 1800;
+}
+
+@media (max-width: 600px) {
+    body { padding: 0.6rem; }
+    .grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+}

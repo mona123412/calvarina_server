@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calvarina — Impostazioni</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/settings.css" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-left"><h1>IMPOSTAZIONI</h1></div>
+        <nav class="topbar-nav">
+            <a class="btn btn-ghost" href="index.html">Lobby</a>
+            <a class="btn btn-primary" href="dashboard.html">Dashboard</a>
+        </nav>
+    </header>
+
+    <main class="settings-main">
+        <section class="card">
+            <h2>Password dell'organizzatore</h2>
+            <p id="password-status" class="muted">—</p>
+            <p class="muted">La password è salvata solo come impronta Argon2id: nemmeno chi apre il database può leggerla.</p>
+        </section>
+
+        <section class="card">
+            <h2 id="change-title">Cambia password</h2>
+            <form id="form-change" class="stack" autocomplete="off">
+                <div class="form-group" id="group-change-current">
+                    <label for="change-current">Password attuale</label>
+                    <input type="password" id="change-current" />
+                </div>
+                <div class="form-group">
+                    <label for="change-new">Nuova password (almeno 6 caratteri)</label>
+                    <input type="password" id="change-new" />
+                </div>
+                <div class="form-group">
+                    <label for="change-confirm">Ripeti la nuova password</label>
+                    <input type="password" id="change-confirm" />
+                </div>
+                <button class="btn btn-primary" type="submit">Salva password</button>
+            </form>
+        </section>
+
+        <section class="card" id="card-require">
+            <h2>Richiesta della password</h2>
+            <form id="form-require" class="stack" autocomplete="off">
+                <div class="check-row"><input type="checkbox" id="require-password" /><label for="require-password">Chiedi la password per entrare in dashboard e impostazioni</label></div>
+                <div class="form-group">
+                    <label for="require-current">Password attuale (necessaria per cambiare questa opzione)</label>
+                    <input type="password" id="require-current" />
+                </div>
+                <button class="btn btn-primary" type="submit">Applica</button>
+            </form>
+        </section>
+
+        <section class="card" id="card-delete">
+            <h2>Elimina password</h2>
+            <form id="form-delete" class="stack" autocomplete="off">
+                <p class="muted">Senza password chiunque nella rete potrà entrare in dashboard e impostazioni.</p>
+                <div class="form-group">
+                    <label for="delete-current">Password attuale</label>
+                    <input type="password" id="delete-current" />
+                </div>
+                <button class="btn btn-danger" type="submit">Elimina password</button>
+            </form>
+        </section>
+    </main>
+
+    <script type="module" src="js/settings/main.js"></script>
+</body>
+</html>

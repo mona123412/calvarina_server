@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calvarina — Lobby</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/lobby.css" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <h1>CALVARINA</h1>
+            <span id="phase-pill" class="pill">—</span>
+        </div>
+        <nav class="topbar-nav">
+            <a class="btn btn-primary" href="dashboard.html">Dashboard</a>
+        </nav>
+    </header>
+
+    <main class="grid">
+        <section class="card">
+            <h2>Partita</h2>
+            <div id="game-mode" class="lobby-mode">—</div>
+            <ul id="game-details" class="lobby-details"></ul>
+            <div id="game-timer" class="lobby-timer hidden"></div>
+        </section>
+
+        <section class="card span-all">
+            <h2>Squadre e dispositivi</h2>
+            <div id="teams" class="team-grid"></div>
+        </section>
+    </main>
+
+    <script type="module" src="js/lobby/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+body { padding: 0; overflow-x: hidden; user-select: none; }
+
+.game-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 0.8rem 1.2rem; background: rgba(15, 23, 42, 0.95); border-bottom: 1px solid var(--border);
+}
+.game-mode { font-size: 1.3rem; font-weight: 800; color: var(--accent-soft); }
+.game-clock { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.view { padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
+.view.center { text-align: center; }
+
+.big-button { font-size: 1.6rem; padding: 1rem 3rem; margin-top: 1.5rem; }
+
+.ready-grid { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.ready-team { border-radius: 12px; padding: 0.9rem; background: rgba(15, 23, 42, 0.6); border-top: 5px solid var(--team-color); }
+.ready-team h3 { color: var(--team-color); }
+.ready-team .line { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 0.2rem 0; }
+.ready-team .ok { color: var(--success); font-weight: 700; }
+
+.countdown-label { font-size: 1.4rem; color: var(--text-muted); margin-top: 3vh; }
+.countdown-number { font-size: min(40vw, 18rem); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+
+.domination-holder {
+    text-align: center; font-size: 2rem; font-weight: 800; padding: 1.2rem; border-radius: 16px; margin-bottom: 1.2rem;
+    background: var(--holder-color, #334155); transition: background 0.3s;
+}
+.domination-buttons { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.domination-button {
+    border: none; border-radius: 18px; padding: 2rem 1rem; color: #fff; font-size: 1.6rem; font-weight: 800; cursor: pointer;
+    background: var(--team-color); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35); transition: transform 0.05s;
+}
+.domination-button:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.domination-button.active { outline: 6px solid #fff; }
+.domination-button .score { display: block; font-size: 1rem; font-weight: 600; opacity: 0.9; margin-top: 0.4rem; }
+.domination-button.release { background: #334155; font-size: 1.1rem; padding: 1rem; }
+
+.bomb-icon { font-size: 6rem; }
+.bomb-timer { font-size: min(30vw, 12rem); font-weight: 900; color: var(--danger); font-variant-numeric: tabular-nums; }
+.keypad { display: flex; gap: 0.6rem; max-width: 420px; margin: 1rem auto 0; }
+.keypad input { font-size: 1.6rem; text-align: center; letter-spacing: 0.3em; }
+.defuse-button {
+    width: min(70vw, 340px); height: min(70vw, 340px); border-radius: 50%; border: 6px solid #fff; background: var(--success);
+    color: #fff; font-size: 1.3rem; font-weight: 800; cursor: pointer; touch-action: none;
+}
+.defuse-button.holding { background: #059669; transform: scale(0.97); }
+.progress { height: 14px; background: #1e293b; border-radius: 999px; overflow: hidden; max-width: 420px; margin: 1rem auto 0; }
+.progress-bar { height: 100%; width: 0%; background: var(--success); transition: width 0.1s linear; }
+.bomb-final { font-size: 2.4rem; font-weight: 900; margin-top: 2rem; }
+
+.minigame { max-width: 720px; margin: 1rem auto 0; background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border); border-radius: 16px; padding: 1.2rem; }
+.minigame .sequence { font-size: 3rem; font-weight: 900; letter-spacing: 0.3em; font-family: Consolas, monospace; margin: 1rem 0; }
+.minigame input { font-size: 1.6rem; text-align: center; letter-spacing: 0.2em; max-width: 420px; margin: 0.6rem auto; display: block; }
+.minigame .question { font-size: 2.4rem; font-weight: 800; margin: 1rem 0; }
+.minigame .feedback { min-height: 1.4em; color: var(--warning); margin-top: 0.4rem; }
+.minigame svg { width: 100%; max-height: 60vh; background: #0b1222; border-radius: 12px; touch-action: none; }
+.minigame iframe { width: 100%; min-height: 60vh; border: none; border-radius: 12px; background: #fff; }
+
+.scoreboard { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.score-card { border-radius: 16px; padding: 1.2rem; background: rgba(15, 23, 42, 0.6); border-top: 6px solid var(--team-color); text-align: center; }
+.score-card h3 { color: var(--team-color); font-size: 1.3rem; }
+.score-card .value { font-size: 3.5rem; font-weight: 900; }
+.score-card .label { color: var(--text-muted); font-size: 0.85rem; }

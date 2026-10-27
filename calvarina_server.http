@@ -1,6 +1,0 @@
-@calvarina_server_HostAddress = http://localhost:5225
-
-GET {{calvarina_server_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

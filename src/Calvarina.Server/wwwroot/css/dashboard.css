@@ -1,0 +1,33 @@
+.game-status { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.game-clock { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.secrets { margin-top: 1rem; padding: 0.8rem; border-radius: 10px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.4); }
+.secrets .code { font-family: Consolas, monospace; font-size: 1.2rem; font-weight: 700; letter-spacing: 0.15em; }
+
+.team-add { margin-top: 0.8rem; flex-wrap: nowrap; }
+.team-add input[type="text"] { flex: 1; }
+.team-row input[type="text"] { flex: 1; min-width: 0; }
+
+.mode-options { margin-top: 0.2rem; }
+.indent-group { margin-left: 1.4rem; margin-top: 0.4rem; }
+.custom-help { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.4rem; }
+.custom-help summary { cursor: pointer; color: var(--accent-soft); }
+.custom-help ul { margin: 0.4rem 0 0.4rem 1.2rem; }
+.custom-help code { color: var(--text); }
+
+.device-meta { font-size: 0.75rem; color: var(--text-muted); }
+.ack-ok { color: var(--success); }
+.ack-old { color: var(--warning); }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
+.kpi { background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem; }
+.kpi .value { font-size: 1.5rem; font-weight: 800; }
+.kpi .label { font-size: 0.75rem; color: var(--text-muted); }
+
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+.chart-box { background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem; }
+.chart-box canvas { width: 100%; display: block; }
+.table-wrap { overflow-x: auto; }
+
+.result-box { margin-top: 1rem; }
+.result-winner { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
