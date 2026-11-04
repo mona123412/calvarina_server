@@ -50,5 +50,4 @@ public sealed partial class GameEngine
         MarkChanged();
     });
 
-    public GameSecrets GetSecrets() => Run(() => _secrets);
 }

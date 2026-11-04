@@ -35,7 +35,6 @@ public sealed partial class GameEngine
     private GameSettingsDto _activeSettings = new();
     private List<Team> _participants = new();
     private GameModeBase? _mode;
-    private GameSecrets _secrets = new();
     private double? _countdownStartAtMs;
     private GameResultDto? _lastResult;
 

@@ -18,16 +18,15 @@ public sealed partial class GameEngine
         if (participants.Count < GameRules.MinTeams)
             return ActionResult.Fail("Servono almeno 2 squadre con almeno un dispositivo collegato.");
 
-        var previous = (_activeSettings, _participants, _secrets);
+        var previous = (_activeSettings, _participants);
         _activeSettings = SettingsNormalizer.Normalize(_settings);
         _participants = participants;
-        _secrets = new GameSecrets();
 
         var mode = GameModeFactory.Create(_activeSettings.Mode, _modeContext);
         var error = mode.ValidateStart();
         if (error != null)
         {
-            (_activeSettings, _participants, _secrets) = previous;
+            (_activeSettings, _participants) = previous;
             return ActionResult.Fail(error);
         }
 

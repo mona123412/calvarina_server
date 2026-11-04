@@ -10,6 +10,8 @@ public class DeviceDto
     public bool Ready { get; set; }
     /// <summary>Versione dell'elenco carte che il telefono ha confermato di avere.</summary>
     public int CardsVersion { get; set; }
-    public int Deaths { get; set; }
-    public int Captures { get; set; }
+    /// <summary>Morti (null = non visibili a chi riceve lo snapshot).</summary>
+    public int? Deaths { get; set; }
+    /// <summary>Bandiere catturate (null = non visibili a chi riceve lo snapshot).</summary>
+    public int? Captures { get; set; }
 }

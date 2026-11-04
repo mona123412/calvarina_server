@@ -1,17 +1,23 @@
 using Calvarina.Contracts.Enums;
 using Calvarina.Contracts.Realtime.Messages;
+using Calvarina.Contracts.Settings;
 using Calvarina.Contracts.State;
 using Calvarina.Domain.Common;
 
 namespace Calvarina.Domain.Modes.Domination;
 
-/// <summary>Dominio: dalla pagina game si indica quale squadra tiene il punto; vince chi accumula più punti.</summary>
+/// <summary>
+/// Dominio: dalla pagina game si indica quale squadra tiene il punto; vince chi accumula più punti.
+/// Opzione "scadenza": se la squadra non riconferma il punto entro N secondi dall'ultimo clic,
+/// il punto torna libero.
+/// </summary>
 public sealed class DominationMode : GameModeBase
 {
     private readonly IDominationScorer _scorer;
     private readonly Dictionary<int, double> _banked = new();
     private int? _holder;
     private double _heldSinceMs;
+    private double _lastClaimMs;
 
     public DominationMode(IModeContext context) : base(context)
     {
@@ -23,32 +29,59 @@ public sealed class DominationMode : GameModeBase
 
     public override GameMode Kind => GameMode.Domination;
 
-    /// <summary>teamId = 0 libera il punto (nessuno lo tiene).</summary>
+    private DominationSettingsDto Settings => Context.Settings.Domination;
+
+    private double? DecayAtMs => Settings.DecayEnabled && _holder.HasValue
+        ? _lastClaimMs + Settings.DecaySeconds * 1000.0
+        : null;
+
     public override ActionResult ClaimDomination(int teamId, double nowMs)
     {
-        int? newHolder = teamId == 0 ? null : teamId;
-        if (newHolder is int id && Context.Participants.All(t => t.Id != id))
-            return ActionResult.Fail("Squadra non in partita.");
-        if (newHolder == _holder) return ActionResult.Success();
+        if (Context.Participants.All(t => t.Id != teamId))
+            return ActionResult.Fail("Scegli una squadra in partita.");
+        if (teamId == _holder)
+        {
+            // Riconferma: il tempo prima che il punto torni libero riparte da adesso.
+            _lastClaimMs = nowMs;
+            Context.MarkChanged();
+            return ActionResult.Success();
+        }
+        ChangeHolder(teamId, nowMs);
+        return ActionResult.Success();
+    }
 
-        CloseStreak(nowMs);
+    public override void OnTick(double nowMs)
+    {
+        // Scadenza: i punti contano fino all'istante esatto in cui il punto torna libero.
+        if (DecayAtMs is { } decayAt && nowMs >= decayAt)
+            ChangeHolder(null, decayAt);
+    }
+
+    private void ChangeHolder(int? newHolder, double atMs)
+    {
+        CloseStreak(atMs);
         _holder = newHolder;
-        _heldSinceMs = nowMs;
-
+        _heldSinceMs = atMs;
+        _lastClaimMs = atMs;
         var name = Context.Participants.FirstOrDefault(t => t.Id == newHolder)?.Name;
         Context.Publish(new GameEventMessage
         {
             Kind = GameEventKinds.DominationChanged,
             TeamId = newHolder,
-            Text = name == null ? "Punto libero" : $"La squadra {name} ha il dominio"
+            Text = name == null ? "Il punto è tornato libero" : $"La squadra {name} ha il dominio"
         });
         Context.MarkChanged();
-        return ActionResult.Success();
     }
 
     /// <summary>Il tempo conta solo a partita in corso: a ogni stop/fine la striscia si chiude.</summary>
     public override void OnRoundStopped(double nowMs) => CloseStreak(nowMs);
-    public override void OnRoundStarted(double nowMs) => _heldSinceMs = nowMs;
+
+    public override void OnRoundStarted(double nowMs)
+    {
+        _heldSinceMs = nowMs;
+        _lastClaimMs = nowMs;
+    }
+
     public override void OnFinishing(double nowMs) => CloseStreak(nowMs);
 
     private void CloseStreak(double nowMs)
@@ -71,6 +104,7 @@ public sealed class DominationMode : GameModeBase
         {
             HolderTeamId = _holder,
             HeldSinceMs = _holder.HasValue ? _heldSinceMs : null,
+            DecayAtMs = DecayAtMs,
             Scores = Context.Participants.ToDictionary(t => t.Id, t => Math.Floor(CurrentScore(t.Id, nowMs)))
         };
     }

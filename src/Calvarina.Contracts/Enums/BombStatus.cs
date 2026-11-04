@@ -6,6 +6,8 @@ namespace Calvarina.Contracts.Enums;
 public enum BombStatus
 {
     Idle,
+    /// <summary>Carta o codice accettati: gli attaccanti stanno superando la prova di innesco.</summary>
+    Arming,
     Armed,
     Defused,
     Exploded

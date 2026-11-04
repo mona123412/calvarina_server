@@ -2,12 +2,12 @@
 
 import { api } from '../core/api.js';
 import { $, escapeHtml, formatDuration, show, teamById } from '../core/dom.js';
-import { MODE_LABELS, PHASE_LABELS, REASON_LABELS } from '../core/labels.js';
+import { MODE_LABELS, PHASE_LABELS, REASON_LABELS, resultColumns } from '../core/labels.js';
 import { runAction } from '../core/toast.js';
 import { store } from './store.js';
 
 let realtime;
-let secretsGameId = null;
+let secretsKey = null;
 
 export function initGameControl(rt) {
     realtime = rt;
@@ -52,30 +52,35 @@ function renderClock() {
     $('game-clock').textContent = text;
 }
 
-/** I codici (bandiere/bomba senza NFC) si scaricano una volta per partita e restano visibili solo qui. */
+/**
+ * I codici (bandiere/bomba senza NFC) si scaricano di nuovo solo quando cambiano le bandiere
+ * (nuove pagine di gioco, catture, codici rigenerati alla ripartenza).
+ */
 async function renderSecrets(s) {
     const box = $('secrets');
     const needsCodes = (s.settings.mode === 'CaptureFlag' && !s.settings.captureFlag.useNfc)
         || (s.settings.mode === 'Bomb' && !s.settings.bomb.useNfc);
     if (!store.gameActive || !needsCodes) {
         show(box, false);
-        secretsGameId = null;
+        secretsKey = null;
         return;
     }
-    if (secretsGameId === s.gameId) return;
-    secretsGameId = s.gameId;
+    const key = JSON.stringify([s.gameId, s.phase, s.flags?.flags]);
+    if (secretsKey === key) return;
+    secretsKey = key;
 
     try {
         const secrets = await api.get('/api/admin/game/secrets');
         const items = secrets.flagCodes.map(c => {
             const team = teamById(s, c.teamId);
-            return `<div class="row"><span class="swatch" style="background:${team?.color ?? '#94a3b8'}"></span>${escapeHtml(c.label)}: <span class="code">${escapeHtml(c.code)}</span></div>`;
+            const status = c.captured ? ' <span class="muted">(presa)</span>' : '';
+            return `<div class="row"><span class="swatch" style="background:${team?.color ?? '#94a3b8'}"></span>${escapeHtml(c.label)}: <span class="code">${escapeHtml(c.code)}</span>${status}</div>`;
         });
         if (secrets.bombArmCode) items.push(`<div>Codice di innesco bomba: <span class="code">${escapeHtml(secrets.bombArmCode)}</span></div>`);
         box.innerHTML = `<div class="section-label">Codici segreti di questa partita</div>${items.join('')}`;
         show(box, items.length > 0);
     } catch {
-        secretsGameId = null;
+        secretsKey = null;
     }
 }
 
@@ -86,17 +91,18 @@ function renderResults(s) {
         show(box, false);
         return;
     }
+    const columns = resultColumns(r.mode);
     const rows = r.teams.map(t => `
         <tr>
             <td><span class="swatch" style="background:${t.color}"></span> ${escapeHtml(t.name)}</td>
-            <td>${t.score}</td><td>${t.deaths}</td><td>${t.captures}</td>
+            <td>${t.score}</td>${columns.map(c => `<td>${t[c.key]}</td>`).join('')}
         </tr>`).join('');
     box.innerHTML = `
         <div class="result-box">
             <div class="result-winner">${escapeHtml(r.summary)}</div>
             <div class="muted">${REASON_LABELS[r.reason] ?? r.reason} · ${formatDuration(r.durationSeconds * 1000)}</div>
             <table style="margin-top:0.5rem">
-                <thead><tr><th>Squadra</th><th>${escapeHtml(r.scoreLabel)}</th><th>Morti</th><th>Catture</th></tr></thead>
+                <thead><tr><th>Squadra</th><th>${escapeHtml(r.scoreLabel)}</th>${columns.map(c => `<th>${c.label}</th>`).join('')}</tr></thead>
                 <tbody>${rows}</tbody>
             </table>
         </div>`;

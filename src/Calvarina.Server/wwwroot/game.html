@@ -27,6 +27,14 @@
     </header>
 
     <main id="views">
+        <!-- Sparsa senza NFC: il codice della bandiera custodita da questa pagina -->
+        <section id="flag-box" class="flag-box hidden">
+            <div class="section-label">Bandiera di questa pagina</div>
+            <div id="flag-label" class="flag-label">—</div>
+            <div id="flag-code" class="flag-code">----</div>
+            <div id="flag-status" class="flag-status"></div>
+        </section>
+
         <!-- Pre-game -->
         <section id="view-pregame" class="view hidden">
             <h2>In attesa che tutti siano pronti</h2>
@@ -43,6 +51,7 @@
         <!-- Dominio -->
         <section id="view-domination" class="view hidden">
             <div id="domination-holder" class="domination-holder">Punto libero</div>
+            <div id="domination-decay" class="domination-decay hidden"></div>
             <div id="domination-buttons" class="domination-buttons"></div>
         </section>
 
@@ -57,11 +66,12 @@
                     <button class="btn btn-danger" type="submit">INNESCA</button>
                 </form>
             </div>
-            <div id="bomb-armed" class="hidden">
-                <div class="bomb-timer" id="bomb-timer">--:--</div>
+            <div id="bomb-timer" class="bomb-timer hidden">--:--</div>
+            <div id="bomb-challenge" class="hidden">
+                <h2 id="bomb-challenge-title"></h2>
                 <div id="bomb-hold-area" class="hidden">
-                    <button id="btn-defuse-hold" class="defuse-button">TIENI PREMUTO<br />PER DISINNESCARE</button>
-                    <div class="progress"><div id="defuse-progress" class="progress-bar"></div></div>
+                    <button id="btn-bomb-hold" class="defuse-button"></button>
+                    <div class="progress"><div id="bomb-hold-progress" class="progress-bar"></div></div>
                 </div>
                 <div id="bomb-minigame" class="minigame hidden"></div>
             </div>

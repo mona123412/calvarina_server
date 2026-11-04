@@ -17,7 +17,7 @@ public sealed class DynamicFlagRules : IFlagRules
 
     public void AfterCapture(FlagBoard board, IModeContext context) { }
 
-    public void OnRoundStarted(FlagBoard board) { }
+    public bool OnRoundStarted(FlagBoard board) => false;
 
     public double Score(FlagBoard board, int teamId) => board.OwnedBy(teamId);
 }

@@ -13,7 +13,6 @@ public sealed class ScatteredFlagRules : IFlagRules
     public ScanOutcome TryCapture(FlagBoard board, Flag flag, int teamId, out string message)
     {
         if (flag.Locked) { message = $"{flag.Label} è già stata presa."; return ScanOutcome.AlreadyCaptured; }
-
         flag.OwnerTeamId = teamId;
         flag.Locked = true;
         board.AddCapture(teamId);
@@ -25,7 +24,6 @@ public sealed class ScatteredFlagRules : IFlagRules
     {
         var s = context.Settings.CaptureFlag;
         bool noneLeft = board.Flags.All(f => f.Locked);
-
         if (s.StopOnCapture)
         {
             if (!s.ResetFlagsOnStop && noneLeft)
@@ -37,20 +35,16 @@ public sealed class ScatteredFlagRules : IFlagRules
             context.StopRound();
             return;
         }
-
         if (s.EndWhenAllCaptured && noneLeft)
             context.Finish(GameEndReason.AllFlagsCaptured);
     }
 
-    public void OnRoundStarted(FlagBoard board)
+    public bool OnRoundStarted(FlagBoard board)
     {
-        if (!_resetPending) return;
-        foreach (var f in board.Flags)
-        {
-            f.Locked = false;
-            f.OwnerTeamId = null;
-        }
+        if (!_resetPending) return false;
+        board.ResetCaptures();
         _resetPending = false;
+        return true;
     }
 
     public double Score(FlagBoard board, int teamId) => board.CapturesOf(teamId);

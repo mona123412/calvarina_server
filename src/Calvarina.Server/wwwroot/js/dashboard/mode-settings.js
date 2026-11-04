@@ -2,11 +2,12 @@
 
 import { api } from '../core/api.js';
 import { $, escapeHtml, show } from '../core/dom.js';
-import { DEFUSE_LABELS } from '../core/labels.js';
+import { CHALLENGE_LABELS } from '../core/labels.js';
 import { runAction } from '../core/toast.js';
 import { store } from './store.js';
 
 const checked = (id) => $(id).checked;
+const check = (id, value) => { $(id).checked = !!value; };
 const radio = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
 const setRadio = (name, value) => {
     const el = document.querySelector(`input[name="${name}"][value="${value}"]`);
@@ -14,11 +15,17 @@ const setRadio = (name, value) => {
 };
 const num = (id) => Number($(id).value);
 
+/** Coppia di spunte "propria squadra / squadre nemiche" (o attaccanti / difensori). */
+const readVisibility = (ownId, enemiesId) => ({ own: checked(ownId), enemies: checked(enemiesId) });
+const fillVisibility = (v, ownId, enemiesId) => { check(ownId, v?.own); check(enemiesId, v?.enemies); };
+
 let teamsKey = '';
 
 export async function initModeSettings() {
-    $('bomb-defuse').innerHTML = Object.entries(DEFUSE_LABELS)
-        .map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
+    const options = (methods) => methods.map(m => `<option value="${m}">${CHALLENGE_LABELS[m]}</option>`).join('');
+    const all = Object.keys(CHALLENGE_LABELS);
+    $('bomb-arm-method').innerHTML = options(all);
+    $('bomb-defuse-method').innerHTML = options(all.filter(m => m !== 'None'));
 
     store.settings = await api.get('/api/admin/settings');
     fillForm(store.settings);
@@ -54,37 +61,74 @@ function onStoreChanged() {
     if (!locked) updateVisibility();
 }
 
+function fillChallenge(prefix, c) {
+    $(`${prefix}-method`).value = c.method;
+    $(`${prefix}-hold`).value = c.holdSeconds;
+    $(`${prefix}-level`).value = c.level;
+    $(`${prefix}-custom-html`).value = c.customHtml;
+    $(`${prefix}-custom-js`).value = c.customScript;
+}
+
+function readChallenge(prefix) {
+    return {
+        method: $(`${prefix}-method`).value,
+        holdSeconds: num(`${prefix}-hold`),
+        level: num(`${prefix}-level`),
+        customHtml: $(`${prefix}-custom-html`).value,
+        customScript: $(`${prefix}-custom-js`).value
+    };
+}
+
+/** Mostra solo le opzioni della prova scelta (secondi, difficoltà o gioco personalizzato). */
+function showChallenge(prefix) {
+    const method = $(`${prefix}-method`).value;
+    const group = $(`group-${prefix}`);
+    show(group, method !== 'None');
+    show(group.querySelector('[data-part="hold"]'), method === 'HoldButton');
+    show(group.querySelector('[data-part="level"]'), !['None', 'HoldButton', 'Custom'].includes(method));
+    show(group.querySelector('[data-part="custom"]'), method === 'Custom');
+    return method;
+}
+
 function fillForm(s) {
     $('mode').value = s.mode;
     $('duration').value = s.durationMinutes;
     $('countdown').value = s.countdownSeconds;
 
-    const f = s.captureFlag;
-    $('flag-use-nfc').checked = f.useNfc;
-    setRadio('flag-type', f.flagType);
-    $('flag-stop').checked = f.stopOnCapture;
-    $('flag-reset').checked = f.resetFlagsOnStop;
-    $('flag-end-all').checked = f.endWhenAllCaptured;
-    $('flag-count').value = f.codeFlagCount;
-    $('flag-digits').value = String(f.codeDigits);
+    fillVisibility(s.deathmatch.deathsVisibility, 'dm-deaths-own', 'dm-deaths-enemies');
 
-    setRadio('dom-scoring', s.domination.scoring);
-    $('dom-step').value = s.domination.exponentStepSeconds;
+    const f = s.captureFlag;
+    check('flag-use-nfc', f.useNfc);
+    setRadio('flag-type', f.flagType);
+    check('flag-stop', f.stopOnCapture);
+    check('flag-reset', f.resetFlagsOnStop);
+    check('flag-end-all', f.endWhenAllCaptured);
+    $('flag-digits').value = String(f.codeDigits);
+    fillVisibility(f.flagsVisibility, 'flag-vis-own', 'flag-vis-enemies');
+
+    const d = s.domination;
+    setRadio('dom-scoring', d.scoring);
+    $('dom-step').value = d.exponentStepSeconds;
+    check('dom-decay', d.decayEnabled);
+    $('dom-decay-seconds').value = d.decaySeconds;
+    check('dom-decay-console', d.decayTimerOnConsole);
+    fillVisibility(d.pointsVisibility, 'dom-points-own', 'dom-points-enemies');
+    fillVisibility(d.decayTimerVisibility, 'dom-timer-own', 'dom-timer-enemies');
 
     const b = s.bomb;
     $('bomb-attacker').value = String(b.attackerTeamId);
-    $('bomb-use-nfc').checked = b.useNfc;
-    $('bomb-end-on-arm').checked = b.endOnArm;
+    check('bomb-use-nfc', b.useNfc);
+    fillChallenge('bomb-arm', b.arm);
+    check('bomb-end-on-arm', b.endOnArm);
     $('bomb-fuse').value = b.fuseSeconds;
-    $('bomb-defuse').value = b.defuseMethod;
-    $('bomb-show-timer').checked = b.showTimerOnDevices;
-    $('bomb-hold').value = b.holdSeconds;
-    $('bomb-level').value = b.minigameLevel;
-    $('bomb-custom-html').value = b.customHtml;
-    $('bomb-custom-js').value = b.customScript;
+    fillChallenge('bomb-defuse', b.defuse);
+    check('bomb-timer-attackers', b.timerVisibility.attackers);
+    check('bomb-timer-defenders', b.timerVisibility.defenders);
+    check('bomb-alarm-devices', b.alarmOnDevices);
+    check('bomb-alarm-console', b.alarmOnConsole);
 
-    $('open-lobby').checked = s.pageAccess.openFromLobby;
-    $('open-dashboard').checked = s.pageAccess.openFromDashboard;
+    check('open-lobby', s.pageAccess.openFromLobby);
+    check('open-dashboard', s.pageAccess.openFromDashboard);
     updateVisibility();
 }
 
@@ -93,30 +137,37 @@ function readForm() {
         mode: $('mode').value,
         durationMinutes: num('duration'),
         countdownSeconds: num('countdown'),
+        deathmatch: {
+            deathsVisibility: readVisibility('dm-deaths-own', 'dm-deaths-enemies')
+        },
         captureFlag: {
             useNfc: checked('flag-use-nfc'),
             flagType: radio('flag-type') ?? 'Static',
             stopOnCapture: checked('flag-stop'),
             resetFlagsOnStop: checked('flag-reset'),
             endWhenAllCaptured: checked('flag-end-all'),
-            codeFlagCount: num('flag-count'),
-            codeDigits: num('flag-digits')
+            codeDigits: num('flag-digits'),
+            flagsVisibility: readVisibility('flag-vis-own', 'flag-vis-enemies')
         },
         domination: {
             scoring: radio('dom-scoring') ?? 'Linear',
-            exponentStepSeconds: num('dom-step')
+            exponentStepSeconds: num('dom-step'),
+            decayEnabled: checked('dom-decay'),
+            decaySeconds: num('dom-decay-seconds'),
+            decayTimerOnConsole: checked('dom-decay-console'),
+            pointsVisibility: readVisibility('dom-points-own', 'dom-points-enemies'),
+            decayTimerVisibility: readVisibility('dom-timer-own', 'dom-timer-enemies')
         },
         bomb: {
             attackerTeamId: num('bomb-attacker'),
             useNfc: checked('bomb-use-nfc'),
+            arm: readChallenge('bomb-arm'),
             endOnArm: checked('bomb-end-on-arm'),
             fuseSeconds: num('bomb-fuse'),
-            defuseMethod: $('bomb-defuse').value,
-            showTimerOnDevices: checked('bomb-show-timer'),
-            holdSeconds: num('bomb-hold'),
-            minigameLevel: num('bomb-level'),
-            customHtml: $('bomb-custom-html').value,
-            customScript: $('bomb-custom-js').value
+            defuse: readChallenge('bomb-defuse'),
+            timerVisibility: { attackers: checked('bomb-timer-attackers'), defenders: checked('bomb-timer-defenders') },
+            alarmOnDevices: checked('bomb-alarm-devices'),
+            alarmOnConsole: checked('bomb-alarm-console')
         },
         pageAccess: {
             openFromLobby: checked('open-lobby'),
@@ -128,6 +179,7 @@ function readForm() {
 /** Mostra/nasconde le opzioni in base alle scelte, come richiesto dalle regole di ogni modalità. */
 function updateVisibility() {
     const mode = $('mode').value;
+    show($('opt-deathmatch'), mode === 'Deathmatch');
     show($('opt-flag'), mode === 'CaptureFlag');
     show($('opt-domination'), mode === 'Domination');
     show($('opt-bomb'), mode === 'Bomb');
@@ -148,16 +200,20 @@ function updateVisibility() {
         ? 'Termina quando tutte le bandiere sono state rubate'
         : 'Termina quando tutte le bandiere sono state prese';
     show($('row-flag-codes'), !nfc);
-    show($('group-flag-count'), !nfc && scattered);
+    $('flag-codes-hint').textContent = scattered
+        ? 'Ogni pagina di gioco aperta mostra il codice di una bandiera: 3 pagine aperte = 3 bandiere. I giocatori inseriscono il codice sul telefono.'
+        : 'Ogni telefono mostra il codice della bandiera che custodisce (2 telefoni = 2 bandiere per la squadra). Gli avversari inseriscono sul loro telefono il codice rubato.';
     show($('flag-nfc-hint'), nfc);
 
     // Dominio
     show($('group-dom-step'), radio('dom-scoring') === 'Exponential');
+    const decay = checked('dom-decay');
+    show($('group-dom-decay'), decay);
+    for (const el of document.querySelectorAll('.vis-decay')) show(el, decay);
 
     // Bomba
+    const arm = showChallenge('bomb-arm');
     show($('group-bomb-defend'), !checked('bomb-end-on-arm'));
-    const defuse = $('bomb-defuse').value;
-    show($('group-bomb-hold'), defuse === 'HoldButton');
-    show($('group-bomb-level'), !['HoldButton', 'Custom'].includes(defuse));
-    show($('group-bomb-custom'), defuse === 'Custom');
+    const defuse = showChallenge('bomb-defuse');
+    show($('bomb-custom-help'), arm === 'Custom' || (defuse === 'Custom' && !checked('bomb-end-on-arm')));
 }

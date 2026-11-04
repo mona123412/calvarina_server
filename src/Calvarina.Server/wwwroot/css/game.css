@@ -33,10 +33,20 @@ body { padding: 0; overflow-x: hidden; user-select: none; }
 .domination-button:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
 .domination-button.active { outline: 6px solid #fff; }
 .domination-button .score { display: block; font-size: 1rem; font-weight: 600; opacity: 0.9; margin-top: 0.4rem; }
-.domination-button.release { background: #334155; font-size: 1.1rem; padding: 1rem; }
+.domination-button .hint { display: block; font-size: 0.8rem; font-weight: 600; opacity: 0.85; margin-top: 0.3rem; }
+.domination-decay { text-align: center; font-size: 1.4rem; font-weight: 800; margin: -0.4rem 0 1.2rem; color: var(--warning); font-variant-numeric: tabular-nums; }
+
+.flag-box { max-width: 520px; margin: 1.2rem auto 0; text-align: center; padding: 1.2rem; border-radius: 16px; background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border); }
+.flag-label { font-size: 1.3rem; font-weight: 800; }
+.flag-code { font-size: min(22vw, 7rem); font-weight: 900; letter-spacing: 0.2em; font-family: Consolas, monospace; }
+.flag-code.taken { text-decoration: line-through; opacity: 0.4; }
+.flag-status { font-weight: 700; min-height: 1.4em; }
 
 .bomb-icon { font-size: 6rem; }
 .bomb-timer { font-size: min(30vw, 12rem); font-weight: 900; color: var(--danger); font-variant-numeric: tabular-nums; }
+.bomb-challenge-arming .defuse-button { background: var(--danger); }
+.bomb-challenge-arming .defuse-button.holding { background: #b91c1c; }
+.bomb-challenge-arming .progress-bar { background: var(--danger); }
 .keypad { display: flex; gap: 0.6rem; max-width: 420px; margin: 1rem auto 0; }
 .keypad input { font-size: 1.6rem; text-align: center; letter-spacing: 0.3em; }
 .defuse-button {

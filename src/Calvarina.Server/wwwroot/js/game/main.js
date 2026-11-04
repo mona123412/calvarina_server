@@ -6,10 +6,12 @@ import { $, formatDuration, show } from '../core/dom.js';
 import { MODE_LABELS, PHASE_LABELS } from '../core/labels.js';
 import { Realtime, bindConnectionBanner } from '../core/realtime.js';
 import { runAction, toast } from '../core/toast.js';
+import { playAlarm, unlockAudio } from './alarm.js';
 import { renderPreGame } from './pregame-view.js';
 import { renderCountdown } from './countdown-view.js';
-import { initDomination, renderDomination } from './domination-view.js';
+import { initDomination, renderDomination, tickDomination } from './domination-view.js';
 import { initBomb, renderBomb, tickBomb } from './bomb-view.js';
+import { renderFlagBox } from './flag-view.js';
 import { renderScoreboard } from './scoreboard-view.js';
 
 let state;
@@ -30,8 +32,9 @@ $('btn-emergency').onclick = () =>
     confirm('ARRESTO DI EMERGENZA: la partita verrà annullata. Confermi?') && runAction(api.post('/api/console/emergency'));
 $('btn-cancel-countdown').onclick = () => runAction(api.post('/api/console/cancel-countdown'));
 
-initDomination();
-initBomb(state, realtime);
+unlockAudio();
+initDomination(state);
+initBomb(state);
 
 realtime.on('snapshot', (data) => {
     snapshot = data;
@@ -41,7 +44,10 @@ realtime.on('snapshot', (data) => {
     }
     render();
 });
-realtime.on('gameEvent', (evt) => toast(evt.text, 'Info'));
+realtime.on('gameEvent', (evt) => {
+    toast(evt.text, 'Info');
+    if (evt.kind === 'bombArmed' && state.settings.bomb.alarmOnConsole) playAlarm();
+});
 realtime.on('notice', (n) => toast(n.text, n.level));
 
 bindConnectionBanner(realtime);
@@ -63,6 +69,7 @@ function render() {
     const view = activeView();
     for (const id of VIEWS) show($(id), id === view);
 
+    renderFlagBox(snapshot);
     if (view === 'view-pregame') renderPreGame(snapshot);
     if (view === 'view-domination') renderDomination(snapshot);
     if (view === 'view-bomb') renderBomb(snapshot);
@@ -81,5 +88,6 @@ function tick() {
     $('game-clock').textContent = clock;
 
     if (snapshot.phase === 'Countdown') renderCountdown(snapshot, now);
+    if (snapshot.phase === 'InGame' && snapshot.settings.mode === 'Domination') tickDomination(snapshot, now);
     if (snapshot.phase === 'InGame' && snapshot.settings.mode === 'Bomb') tickBomb(snapshot, now);
 }

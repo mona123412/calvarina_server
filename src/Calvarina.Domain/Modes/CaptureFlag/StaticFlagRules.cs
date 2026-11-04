@@ -23,7 +23,7 @@ public sealed class StaticFlagRules : IFlagRules
             context.Finish(GameEndReason.AllFlagsCaptured);
     }
 
-    public void OnRoundStarted(FlagBoard board) { }
+    public bool OnRoundStarted(FlagBoard board) => false;
 
     public double Score(FlagBoard board, int teamId) => board.OwnedBy(teamId);
 }

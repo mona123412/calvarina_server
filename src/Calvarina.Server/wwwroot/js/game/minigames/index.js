@@ -1,4 +1,4 @@
-// Scelta del minigioco di disinnesco in base alle impostazioni.
+// Scelta del minigioco (innesco o disinnesco della bomba) in base alla prova configurata.
 
 import { startMemory } from './memory.js';
 import { startMath } from './math.js';
@@ -12,7 +12,7 @@ const ALPHABETS = {
 };
 
 /** Avvia il minigioco nel contenitore; onComplete viene chiamato una sola volta a gioco risolto. */
-export function startMinigame(container, bombSettings, onComplete) {
+export function startMinigame(container, challenge, onComplete) {
     let done = false;
     const complete = () => {
         if (done) return;
@@ -20,17 +20,17 @@ export function startMinigame(container, bombSettings, onComplete) {
         onComplete();
     };
 
-    const level = bombSettings.minigameLevel;
-    switch (bombSettings.defuseMethod) {
+    const level = challenge.level;
+    switch (challenge.method) {
         case 'MemoryNumbers':
         case 'MemoryLetters':
         case 'MemoryMixed':
-            return startMemory(container, ALPHABETS[bombSettings.defuseMethod], level, complete);
+            return startMemory(container, ALPHABETS[challenge.method], level, complete);
         case 'Math':
             return startMath(container, level, complete);
         case 'ConnectDots':
             return startDots(container, level, complete);
         case 'Custom':
-            return startCustom(container, bombSettings.customHtml, bombSettings.customScript, complete);
+            return startCustom(container, challenge.customHtml, challenge.customScript, complete);
     }
 }

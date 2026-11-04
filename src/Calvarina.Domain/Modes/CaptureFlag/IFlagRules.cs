@@ -11,7 +11,8 @@ public interface IFlagRules
     /// <summary>Dopo una cattura: decide se fermare il round o terminare la partita.</summary>
     void AfterCapture(FlagBoard board, IModeContext context);
 
-    void OnRoundStarted(FlagBoard board);
+    /// <summary>Inizio (o ripresa) del round. Restituisce true se le bandiere sono state rimesse in gioco.</summary>
+    bool OnRoundStarted(FlagBoard board);
 
     double Score(FlagBoard board, int teamId);
 }

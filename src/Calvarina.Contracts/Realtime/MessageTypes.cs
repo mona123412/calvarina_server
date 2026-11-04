@@ -30,4 +30,5 @@ public static class MessageTypes
     public const string ScanResult = "scanResult";
     public const string Notice = "notice";
     public const string GameEvent = "gameEvent";
+    public const string PrivateInfo = "privateInfo";
 }

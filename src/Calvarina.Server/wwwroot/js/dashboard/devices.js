@@ -2,6 +2,7 @@
 
 import { api } from '../core/api.js';
 import { $, escapeHtml, teamById } from '../core/dom.js';
+import { deviceStat } from '../core/labels.js';
 import { runAction, toast } from '../core/toast.js';
 import { store } from './store.js';
 
@@ -17,6 +18,7 @@ function render() {
         return;
     }
 
+    const stat = deviceStat(s.settings.mode);
     list.innerHTML = s.devices.map(d => {
         const team = teamById(s, d.teamId);
         const ack = d.cardsVersion === s.cardsVersion
@@ -28,7 +30,7 @@ function render() {
                 <span class="swatch" style="background:${team?.color ?? '#555'}"></span>
                 <div class="grow">
                     <div>${escapeHtml(d.name)} ${d.ready ? '<span class="pill pill-InGame">pronto</span>' : ''}</div>
-                    <div class="device-meta">${escapeHtml(team?.name ?? '?')} · ${ack} · morti ${d.deaths} · catture ${d.captures}</div>
+                    <div class="device-meta">${escapeHtml(team?.name ?? '?')} · ${ack}${stat ? ` · ${stat.label.toLowerCase()} ${d[stat.key] ?? 0}` : ''}</div>
                 </div>
                 <button class="btn btn-ghost btn-small" data-action="fetch" ${d.connected ? '' : 'disabled'}>Preleva carte</button>
                 <button class="btn btn-danger btn-small" data-action="kick">Espelli</button>

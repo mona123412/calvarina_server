@@ -38,6 +38,7 @@ public sealed partial class GameEngine
             return JoinResult.Fail("Questa squadra non partecipa alla partita appena avviata.");
 
         var device = _devices.Add(name, teamId);
+        if (Phase == GamePhase.PreGame) _mode?.OnDeviceAdded(device);
         MarkChanged();
         return JoinResult.Success(device);
     });
@@ -68,6 +69,7 @@ public sealed partial class GameEngine
     {
         if (_devices.Remove(deviceId))
         {
+            if (IsGameActive) _mode?.OnDeviceRemoved(deviceId);
             MarkChanged();
             TryBeginCountdown();
         }
@@ -76,6 +78,7 @@ public sealed partial class GameEngine
     public ActionResult Kick(int deviceId) => Run(() =>
     {
         if (!_devices.Remove(deviceId)) return ActionResult.Fail("Dispositivo non trovato.");
+        if (IsGameActive) _mode?.OnDeviceRemoved(deviceId);
         Enqueue(() => DeviceKicked?.Invoke(deviceId, "Sei stato espulso dall'organizzatore."));
         MarkChanged();
         TryBeginCountdown();

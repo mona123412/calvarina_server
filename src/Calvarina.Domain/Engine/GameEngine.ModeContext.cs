@@ -2,6 +2,7 @@ using Calvarina.Contracts.Enums;
 using Calvarina.Contracts.Realtime.Messages;
 using Calvarina.Contracts.Settings;
 using Calvarina.Domain.Cards;
+using Calvarina.Domain.Devices;
 using Calvarina.Domain.Modes;
 using Calvarina.Domain.Teams;
 
@@ -21,8 +22,8 @@ public sealed partial class GameEngine
 
         public GameSettingsDto Settings => _engine._activeSettings;
         public IReadOnlyList<Team> Participants => _engine._participants;
+        public IEnumerable<Device> ParticipantDevices => _engine._devices.All.Where(d => _engine.IsParticipant(d.TeamId));
         public CardCatalog Cards => _engine._cards;
-        public GameSecrets Secrets => _engine._secrets;
 
         public void Finish(GameEndReason reason) => _engine.Finish(reason, valid: true);
         public void StopRound() => _engine.StopRoundCore();

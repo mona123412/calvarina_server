@@ -24,7 +24,7 @@ public static class AdminGameEndpoints
             var secrets = e.GetSecrets();
             return Results.Ok(new
             {
-                flagCodes = secrets.FlagCodes.Select(c => new { c.Label, c.Code, c.TeamId }),
+                flagCodes = secrets.FlagCodes.Select(c => new { c.Label, c.Code, c.TeamId, c.Captured }),
                 bombArmCode = secrets.BombArmCode
             });
         });

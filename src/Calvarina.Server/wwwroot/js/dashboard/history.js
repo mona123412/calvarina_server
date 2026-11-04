@@ -2,7 +2,7 @@
 
 import { api } from '../core/api.js';
 import { $, escapeHtml, formatDuration } from '../core/dom.js';
-import { MODE_LABELS, REASON_LABELS } from '../core/labels.js';
+import { MODE_LABELS, REASON_LABELS, deviceStat, resultColumns } from '../core/labels.js';
 import { runAction } from '../core/toast.js';
 import { barChart, lineChart } from './charts.js';
 
@@ -68,8 +68,11 @@ function renderTable(history) {
 
 async function showDetails(id) {
     const r = await api.get(`/api/admin/history/${id}`);
-    const teams = r.teams.map(t => `<tr><td><span class="swatch" style="background:${t.color}"></span> ${escapeHtml(t.name)}</td><td>${t.score}</td><td>${t.deaths}</td><td>${t.captures}</td><td>${t.players}</td></tr>`).join('');
-    const devices = r.devices.map(d => `<tr><td>${escapeHtml(d.name)}</td><td>${escapeHtml(r.teams.find(t => t.teamId === d.teamId)?.name ?? '')}</td><td>${d.deaths}</td><td>${d.captures}</td></tr>`).join('');
+    // Solo i dati utili per la modalità giocata (es. niente morti in una partita a dominio).
+    const columns = resultColumns(r.mode);
+    const stat = deviceStat(r.mode);
+    const teams = r.teams.map(t => `<tr><td><span class="swatch" style="background:${t.color}"></span> ${escapeHtml(t.name)}</td><td>${t.score}</td>${columns.map(c => `<td>${t[c.key]}</td>`).join('')}<td>${t.players}</td></tr>`).join('');
+    const devices = r.devices.map(d => `<tr><td>${escapeHtml(d.name)}</td><td>${escapeHtml(r.teams.find(t => t.teamId === d.teamId)?.name ?? '')}</td>${stat ? `<td>${d[stat.key]}</td>` : ''}</tr>`).join('');
 
     const overlay = document.createElement('div');
     overlay.className = 'overlay';
@@ -77,9 +80,9 @@ async function showDetails(id) {
         <div class="modal wide">
             <h2>${MODE_LABELS[r.mode]} — ${escapeHtml(r.summary)}</h2>
             <p>${REASON_LABELS[r.reason] ?? r.reason} · durata ${formatDuration(r.durationSeconds * 1000)}</p>
-            <table><thead><tr><th>Squadra</th><th>${escapeHtml(r.scoreLabel)}</th><th>Morti</th><th>Catture</th><th>Giocatori</th></tr></thead><tbody>${teams}</tbody></table>
+            <table><thead><tr><th>Squadra</th><th>${escapeHtml(r.scoreLabel)}</th>${columns.map(c => `<th>${c.label}</th>`).join('')}<th>Giocatori</th></tr></thead><tbody>${teams}</tbody></table>
             <h3 style="margin-top:1rem">Dispositivi</h3>
-            <table><thead><tr><th>Nome</th><th>Squadra</th><th>Morti</th><th>Catture</th></tr></thead><tbody>${devices}</tbody></table>
+            <table><thead><tr><th>Nome</th><th>Squadra</th>${stat ? `<th>${stat.label}</th>` : ''}</tr></thead><tbody>${devices}</tbody></table>
             <div class="row end" style="margin-top:1rem"><button class="btn btn-primary">Chiudi</button></div>
         </div>`;
     overlay.querySelector('button').onclick = () => overlay.remove();

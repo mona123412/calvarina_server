@@ -1,4 +1,4 @@
-namespace Calvarina.Domain.Engine;
+namespace Calvarina.Domain.Modes;
 
 /// <summary>Dati riservati della partita in corso, visibili solo agli admin (codici senza NFC).</summary>
 public sealed class GameSecrets

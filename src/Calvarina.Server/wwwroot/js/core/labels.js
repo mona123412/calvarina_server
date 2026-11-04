@@ -21,7 +21,9 @@ export const FLAG_TYPE_LABELS = {
     Scattered: 'Sparsa'
 };
 
-export const DEFUSE_LABELS = {
+/** Prove della bomba sulla pagina game (innesco e disinnesco). */
+export const CHALLENGE_LABELS = {
+    None: 'Nessuna prova',
     HoldButton: 'Tasto da tenere premuto',
     MemoryNumbers: 'Memoria: numeri',
     MemoryLetters: 'Memoria: lettere',
@@ -53,9 +55,23 @@ export function describeSettings(s) {
     } else if (s.mode === 'Domination') {
         const d = s.domination;
         lines.push(d.scoring === 'Exponential' ? `Punteggio esponenziale (x+1 ogni ${d.exponentStepSeconds}s)` : 'Punteggio lineare (1 punto/s)');
+        if (d.decayEnabled) lines.push(`Il punto torna libero ${d.decaySeconds}s dopo l'ultimo clic`);
     } else if (s.mode === 'Bomb') {
         const b = s.bomb;
-        lines.push(b.endOnArm ? 'Fine partita all\'innesco' : `Esplosione dopo ${b.fuseSeconds}s, disinnesco: ${DEFUSE_LABELS[b.defuseMethod]}`);
+        if (b.arm.method !== 'None') lines.push(`Innesco: ${CHALLENGE_LABELS[b.arm.method]}`);
+        lines.push(b.endOnArm ? 'Fine partita all\'innesco' : `Esplosione dopo ${b.fuseSeconds}s, disinnesco: ${CHALLENGE_LABELS[b.defuse.method]}`);
     }
     return lines;
+}
+
+/** Colonne dei risultati utili per la modalità, oltre al punteggio (nel deathmatch il punteggio sono le morti). */
+export function resultColumns(mode) {
+    return mode === 'CaptureFlag' ? [{ key: 'captures', label: 'Catture' }] : [];
+}
+
+/** Dato personale di ogni dispositivo utile per la modalità (null = nessuno). */
+export function deviceStat(mode) {
+    if (mode === 'Deathmatch') return { key: 'deaths', label: 'Morti' };
+    if (mode === 'CaptureFlag') return { key: 'captures', label: 'Catture' };
+    return null;
 }

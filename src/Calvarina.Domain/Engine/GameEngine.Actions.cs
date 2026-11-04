@@ -45,11 +45,11 @@ public sealed partial class GameEngine
     public ActionResult ClaimDomination(int teamId) => Run(() =>
         PrepareAction(out var now) ? _mode!.ClaimDomination(teamId, now) : ActionResult.Fail("La partita non è in corso."));
 
-    public ActionResult StartDefuseHold() => Run(() =>
-        PrepareAction(out var now) ? _mode!.StartDefuseHold(now) : ActionResult.Fail("La partita non è in corso."));
+    public ActionResult StartBombHold() => Run(() =>
+        PrepareAction(out var now) ? _mode!.StartHold(now) : ActionResult.Fail("La partita non è in corso."));
 
-    public ActionResult StopDefuseHold() => Run(() =>
-        PrepareAction(out var now) ? _mode!.StopDefuseHold(now) : ActionResult.Success());
+    public ActionResult StopBombHold() => Run(() =>
+        PrepareAction(out var now) ? _mode!.StopHold(now) : ActionResult.Success());
 
     public ActionResult CompleteMinigame() => Run(() =>
         PrepareAction(out var now) ? _mode!.CompleteMinigame(now) : ActionResult.Fail("La partita non è in corso."));
