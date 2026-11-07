@@ -1,6 +1,7 @@
 using Calvarina.Data;
 using Calvarina.Domain.Engine;
 using Calvarina.Domain.Time;
+using Calvarina.HostControl;
 using Calvarina.NfcReader;
 using Calvarina.Realtime;
 using Calvarina.Security.Passwords;
@@ -32,6 +33,7 @@ public static class ServerApiExtensions
         services.AddCalvarinaData(options.DatabasePath);
         services.AddCalvarinaRealtime();
         services.AddCalvarinaNfcReader();
+        services.AddCalvarinaHostControl();
 
         services.AddSingleton<IPasswordHasher, Argon2PasswordHasher>();
         services.AddSingleton<AdminSessionStore>();
@@ -76,6 +78,7 @@ public static class ServerApiExtensions
         admin.MapAdminHistoryEndpoints();
         admin.MapAdminPasswordEndpoints();
         admin.MapAdminConsoleEndpoints();
+        admin.MapAdminSystemEndpoints();
         return app;
     }
 }

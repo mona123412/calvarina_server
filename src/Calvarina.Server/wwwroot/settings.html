@@ -66,7 +66,29 @@
                 <button class="btn btn-danger" type="submit">Elimina password</button>
             </form>
         </section>
+
+        <!-- Compare solo quando il server gira su un Raspberry Pi -->
+        <section class="card hidden" id="card-power">
+            <h2>Spegni il Raspberry</h2>
+            <p id="power-model" class="muted"></p>
+            <form id="form-power" class="stack" autocomplete="off">
+                <p class="muted">Spegne il dispositivo su cui gira il server: telefoni e pagine perderanno la connessione.
+                    <span id="power-restart-hint">Per riaccenderlo bisogna staccare e riattaccare l'alimentazione.</span></p>
+                <div class="form-group" id="group-power-current">
+                    <label for="power-current">Password attuale</label>
+                    <input type="password" id="power-current" />
+                </div>
+                <button class="btn btn-danger" type="submit">Spegni il Raspberry</button>
+            </form>
+        </section>
     </main>
+
+    <div id="power-off" class="overlay hidden">
+        <div class="modal">
+            <h2>Spegnimento in corso</h2>
+            <p id="power-off-hint">Aspetta che il LED verde del Raspberry smetta di lampeggiare prima di togliere la corrente.</p>
+        </div>
+    </div>
 
     <script type="module" src="js/settings/main.js"></script>
 </body>

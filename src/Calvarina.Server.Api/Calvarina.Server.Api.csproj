@@ -17,5 +17,6 @@
     <ProjectReference Include="..\Calvarina.Security\Calvarina.Security.csproj" />
     <ProjectReference Include="..\Calvarina.Realtime\Calvarina.Realtime.csproj" />
     <ProjectReference Include="..\Calvarina.NfcReader\Calvarina.NfcReader.csproj" />
+    <ProjectReference Include="..\Calvarina.HostControl\Calvarina.HostControl.csproj" />
   </ItemGroup>
 </Project>

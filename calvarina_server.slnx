@@ -9,6 +9,7 @@
     <Project Path="src/Calvarina.Security/Calvarina.Security.csproj" />
     <Project Path="src/Calvarina.Realtime/Calvarina.Realtime.csproj" />
     <Project Path="src/Calvarina.NfcReader/Calvarina.NfcReader.csproj" />
+    <Project Path="src/Calvarina.HostControl/Calvarina.HostControl.csproj" />
     <Project Path="src/Calvarina.Server.Api/Calvarina.Server.Api.csproj" />
   </Folder>
   <Project Path="src/Calvarina.Server/Calvarina.Server.csproj" />

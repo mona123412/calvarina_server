@@ -1,4 +1,5 @@
-// Impostazioni: cambio, eliminazione e richiesta della password (sempre con la password attuale).
+// Impostazioni: cambio, eliminazione e richiesta della password (sempre con la password attuale)
+// e, solo su Raspberry Pi, spegnimento del dispositivo del server.
 
 import { api } from '../core/api.js';
 import { requireAdmin, reloadOnUnauthorized } from '../core/auth-gate.js';
@@ -8,6 +9,7 @@ import { runAction, toast } from '../core/toast.js';
 await requireAdmin();
 reloadOnUnauthorized();
 await refresh();
+await refreshPower();
 
 $('form-change').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -22,6 +24,7 @@ $('form-change').addEventListener('submit', async (event) => {
     if (result) {
         event.target.reset();
         await refresh();
+await refreshPower();
     }
 });
 
@@ -33,6 +36,7 @@ $('form-require').addEventListener('submit', async (event) => {
     }));
     $('require-current').value = '';
     if (result) await refresh();
+await refreshPower();
 });
 
 $('form-delete').addEventListener('submit', async (event) => {
@@ -41,7 +45,28 @@ $('form-delete').addEventListener('submit', async (event) => {
     const result = await runAction(api.post('/api/admin/password/delete', { currentPassword: $('delete-current').value }));
     event.target.reset();
     if (result) await refresh();
+await refreshPower();
 });
+
+$('form-power').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!confirm('Spegnere il Raspberry? Il server si fermerà per tutti.')) return;
+    const result = await runAction(api.post('/api/admin/system/shutdown', { currentPassword: $('power-current').value }));
+    event.target.reset();
+    if (result) show($('power-off'), true);
+});
+
+/** Il riquadro di spegnimento compare solo se il server gira su un Raspberry Pi. */
+async function refreshPower() {
+    const system = await api.get('/api/admin/system');
+    show($('card-power'), system.canShutdown);
+    $('power-model').textContent = system.deviceModel ?? '';
+    // Il Raspberry Pi 5 ha un tasto di accensione e da spento ha il LED rosso.
+    if (/Raspberry Pi 5/i.test(system.deviceModel ?? '')) {
+        $('power-restart-hint').textContent = 'Per riaccenderlo basta premere il suo tasto di accensione.';
+        $('power-off-hint').textContent = 'Quando il LED diventa rosso fisso il Raspberry è spento: per riaccenderlo premi il tasto di accensione.';
+    }
+}
 
 async function refresh() {
     const status = await api.get('/api/auth/status');
@@ -54,5 +79,6 @@ async function refresh() {
     show($('group-change-current'), status.hasPassword);
     show($('card-require'), status.hasPassword);
     show($('card-delete'), status.hasPassword);
+    show($('group-power-current'), status.hasPassword);
     $('require-password').checked = status.requirePassword;
 }

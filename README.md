@@ -22,6 +22,25 @@ dotnet publish src/Calvarina.Server -c Release -r linux-arm64 --self-contained -
 
 Per il lettore NFC USB serve il servizio PC/SC: `sudo apt install pcscd libpcsclite1 && sudo systemctl enable --now pcscd`.
 
+#### Spegnere il Raspberry dalle impostazioni
+
+Quando il server gira su un Raspberry Pi, nella pagina **Impostazioni** compare il pulsante
+"Spegni il Raspberry" (chiede la password attuale e non funziona a partita in corso).
+Su Windows e sugli altri PC il pulsante non compare.
+
+Il server deve poter eseguire `/sbin/shutdown`:
+- se gira come `root` (es. servizio systemd senza `User=`) funziona già;
+- se gira con un utente normale, dagli il permesso solo per quel comando, senza password
+  (al posto di `pi` metti l'utente che avvia il server):
+
+```bash
+echo 'pi ALL=(root) NOPASSWD: /sbin/shutdown' | sudo tee /etc/sudoers.d/calvarina-shutdown
+sudo chmod 440 /etc/sudoers.d/calvarina-shutdown
+```
+
+Sul Raspberry Pi OS l'utente creato all'installazione di solito ha già sudo senza password,
+quindi spesso non serve fare nulla. Se manca il permesso, la pagina lo dice.
+
 ## Progetti
 
 | Progetto | Cosa fa |
@@ -33,6 +52,7 @@ Per il lettore NFC USB serve il servizio PC/SC: `sudo apt install pcscd libpcscl
 | `Calvarina.Security` | Hash password Argon2id, sessioni admin, limite tentativi, biglietti pagina game |
 | `Calvarina.Realtime` | WebSocket: connessioni, broadcast, risposta ai ping di sincronizzazione orologio |
 | `Calvarina.NfcReader` | Lettore NFC USB (PC/SC), opzionale |
+| `Calvarina.HostControl` | Controllo del dispositivo del server: spegnimento del Raspberry Pi |
 | `Calvarina.Server.Api` | Endpoint HTTP, gestione messaggi dei telefoni, collegamento tra i pezzi |
 | `Calvarina.Server` | Eseguibile + pagine web (`wwwroot`: HTML, CSS e JS separati) |
 
