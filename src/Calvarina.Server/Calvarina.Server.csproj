@@ -7,6 +7,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Calvarina.Server</RootNamespace>
     <AssemblyName>Calvarina.Server</AssemblyName>
+    <!-- Versione della release: è anche quella scritta nei pacchetti da scaricare. -->
+    <Version>2.0.0</Version>
+    <!-- Nessuna dipendenza da libicu: su Linux e Raspberry il server parte senza installare altro. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Calvarina.Server.Api\Calvarina.Server.Api.csproj" />

@@ -1,6 +1,10 @@
 using Calvarina.Server.Api.Hosting;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = ContentRootLocator.Find(args)
+});
 
 var options = builder.Configuration.GetSection("Calvarina").Get<CalvarinaServerOptions>() ?? new CalvarinaServerOptions();
 if (!Path.IsPathRooted(options.DatabasePath))
