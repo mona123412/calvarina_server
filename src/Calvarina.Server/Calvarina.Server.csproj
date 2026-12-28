@@ -8,9 +8,14 @@
     <RootNamespace>Calvarina.Server</RootNamespace>
     <AssemblyName>Calvarina.Server</AssemblyName>
     <!-- Versione della release: è anche quella scritta nei pacchetti da scaricare. -->
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <!-- Nessuna dipendenza da libicu: su Linux e Raspberry il server parte senza installare altro. -->
     <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SelfContained)' == 'true'">
+    <!-- .NET messo dentro i pacchetti da scaricare: dalla 10.0.16 è corretta la vulnerabilità CVE-2026-136568.
+         Prima di ogni release va portato all'ultima 10.0.x. -->
+    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Calvarina.Server.Api\Calvarina.Server.Api.csproj" />
