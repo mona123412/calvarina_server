@@ -1,4 +1,18 @@
-# Calvarina — app-server
+# Calvarina, server
+
+Gestione partite softair, gratis e open source (GPL-3.0).
+
+Un server, su un PC o su un Raspberry Pi, tiene la partita. I telefoni Android dei giocatori si collegano
+alla stessa Wi-Fi o all'hotspot di un telefono e partono tutti nello stesso istante.
+Modalità: Deathmatch, Cattura la bandiera, Dominio e Bomba.
+
+**Sito, guida e download:** https://mona123412.github.io/calvarina-sito/
+
+Questo repository contiene il server. L'app Android è in [app_calvarina](https://github.com/mona123412/app_calvarina).
+
+Fatto dai Muddy Fighters, Vicenza.
+
+## Cosa fa
 
 Server centrale delle partite: tiene lo stato di gioco, parla in tempo reale con i telefoni,
 salva tutto in SQLite e serve le pagine web (lobby, dashboard, impostazioni, game).
@@ -14,11 +28,16 @@ dotnet run
 Il server ascolta su `http://0.0.0.0:5080` (porta configurabile in `appsettings.json` → `Urls`).
 Dai telefoni si inserisce l'IP del PC/Raspberry (es. `192.168.1.10`, la porta 5080 è quella predefinita).
 
-### Raspberry Pi
+### Pacchetti da distribuire
 
 ```bash
-dotnet publish src/Calvarina.Server -c Release -r linux-arm64 --self-contained -o publish
+dotnet run strumenti/pacchetti.cs
 ```
+
+Crea in `publish/pacchetti/` lo zip per Windows, i `.tar.gz` per Linux x64 e Raspberry Pi 4/5 e i checksum SHA-256.
+Chi li scarica non deve installare .NET. La versione sta in `src/Calvarina.Server/Calvarina.Server.csproj`.
+
+### Raspberry Pi
 
 Per il lettore NFC USB serve il servizio PC/SC: `sudo apt install pcscd libpcsclite1 && sudo systemctl enable --now pcscd`.
 
@@ -80,4 +99,11 @@ Lo stesso vale per la fine a tempo.
 - La pagina game richiede un biglietto valido solo per la partita in corso, rilasciato a:
   dashboard con sessione admin, oppure lobby **aperta sul dispositivo del server** o su un browser
   autorizzato dall'admin ("Console di gioco" in dashboard).
-- I codici delle bandiere/bomba senza NFC sono visibili solo in dashboard, mai ai telefoni.
+- I codici delle bandiere/bomba senza NFC si vedono tutti solo in dashboard: ogni telefono riceve soltanto
+  quelli che deve custodire o usare.
+
+## Licenza
+
+GPL-3.0, vedi [LICENSE](LICENSE). Puoi usare, modificare e ridistribuire Calvarina; se distribuisci una versione
+modificata devi pubblicarne il codice con la stessa licenza.
+Le librerie usate dal server sono elencate in [LICENZE-DI-TERZI.txt](LICENZE-DI-TERZI.txt).
